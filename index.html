@@ -1,0 +1,3866 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#241809">
+<title>마인크래프트 영단어 암기</title>
+<style>
+:root{
+  color-scheme: dark;
+  --panel:#3a3a3a;
+  --panel-hi:#6c6c6c;
+  --panel-lo:#1c1c1c;
+  --text:#f4f1e8;
+  --muted:#c9c1b1;
+  --gold:#ffd23e;
+  --green:#5aa832;
+  --green-hi:#8fe05a;
+  --green-lo:#3a741d;
+  --emerald:#2fdc80;
+  --diamond:#5be0e6;
+  --font-kor:'Galmuri11','Press Start 2P','Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+  --font-en:'Press Start 2P','Galmuri11','Apple SD Gothic Neo',monospace;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html{-webkit-text-size-adjust:100%;}
+html,body{margin:0;padding:0;}
+body{
+  min-height:100vh;min-height:100dvh;
+  background-color:#3f2916;
+  background-image:
+    linear-gradient(180deg, rgba(0,0,0,.38) 0%, rgba(0,0,0,0) 18%, rgba(0,0,0,0) 72%, rgba(0,0,0,.38) 100%),
+    linear-gradient(45deg, rgba(0,0,0,.15) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.15) 75%),
+    linear-gradient(45deg, rgba(0,0,0,.15) 25%, transparent 25%, transparent 75%, rgba(0,0,0,.15) 75%);
+  background-size:100% 100%, 24px 24px, 24px 24px;
+  background-position:0 0, 0 0, 12px 12px;
+  background-attachment:fixed;
+  color:var(--text);
+  font-family:var(--font-kor);
+  font-size:16px;
+  line-height:1.55;
+  overflow-x:hidden;
+}
+body.modal-open{overflow:hidden;}
+button,input,select,textarea{font:inherit;color:inherit;}
+button{cursor:pointer;}
+[hidden]{display:none!important;}
+svg{image-rendering:pixelated;}
+
+/* ===== header ===== */
+#topbar{
+  position:sticky;top:0;z-index:50;
+  background:#241809;
+  padding:calc(8px + env(safe-area-inset-top)) 12px 9px;
+  border-bottom:6px solid var(--green);
+  box-shadow:inset 0 -3px 0 var(--green-lo), 0 4px 0 rgba(0,0,0,.5);
+}
+.brand-row{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:920px;margin:0 auto;}
+.brand{display:flex;align-items:center;gap:8px;min-width:0;}
+.brand-block{flex:0 0 auto;line-height:0;}
+.brand-block svg{width:34px;height:34px;display:block;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.55));}
+.brand-text{min-width:0;}
+.brand-title{font-size:15px;font-weight:700;color:var(--gold);text-shadow:2px 2px 0 #000;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em;}
+.brand-mode{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gems{display:flex;gap:6px;flex:0 0 auto;}
+.gem{display:inline-flex;align-items:center;gap:4px;background:#14100a;border:2px solid #000;box-shadow:inset 1px 1px 0 rgba(255,255,255,.14);padding:3px 7px 3px 5px;font-family:var(--font-en);font-size:11px;color:#fff;}
+.gem-ico{display:inline-flex;line-height:0;}
+.gem-ico svg{width:16px;height:16px;display:block;}
+.hud-row{display:flex;align-items:center;gap:8px;max-width:920px;margin:8px auto 0;}
+.level-chip{display:flex;align-items:center;gap:5px;background:#14100a;border:2px solid #000;padding:2px 7px;white-space:nowrap;font-size:11px;color:#fff;flex:0 0 auto;}
+.level-chip .pick{display:inline-flex;line-height:0;}
+.level-chip .pick svg{width:20px;height:20px;display:block;}
+.xp-wrap{flex:1 1 auto;min-width:0;}
+.xp-bar{position:relative;height:20px;background:#0d0a06;border:2px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.08);overflow:hidden;}
+.xp-fill{height:100%;width:0%;background:repeating-linear-gradient(90deg,#7ee06b 0 6px,#5fc34e 6px 10px);box-shadow:inset 0 2px 0 rgba(255,255,255,.35), inset 0 -2px 0 rgba(0,0,0,.25);transition:width .35s steps(8);}
+.xp-text{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--font-kor);font-size:11px;color:#fff;text-shadow:1px 1px 0 #000;letter-spacing:.3px;}
+
+/* ===== layout ===== */
+main#screen{width:100%;max-width:920px;margin:0 auto;padding:14px 12px calc(106px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:14px;min-width:0;}
+.mc-panel{
+  background:var(--panel);
+  border:4px solid #141414;
+  box-shadow:inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo), 0 4px 0 rgba(0,0,0,.5);
+  padding:14px;position:relative;min-width:0;
+}
+.muted{color:var(--muted);font-weight:400;font-size:13px;}
+
+/* ===== buttons ===== */
+.mc-btn{
+  --b:#7a7a7a;--hi:#b4b4b4;--lo:#494949;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:46px;padding:10px 16px;
+  font-family:var(--font-kor);font-size:15px;font-weight:700;line-height:1.25;
+  color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.55);
+  background:var(--b);border:3px solid #0e0e0e;
+  box-shadow:inset 3px 3px 0 var(--hi), inset -3px -4px 0 var(--lo), 0 4px 0 #000;
+  cursor:pointer;text-decoration:none;text-align:center;
+  transition:transform .05s ease, box-shadow .05s ease, filter .1s;
+  user-select:none;-webkit-user-select:none;overflow-wrap:anywhere;
+}
+.mc-btn:active{transform:translateY(3px);box-shadow:inset 3px 3px 0 var(--hi), inset -3px -4px 0 var(--lo), 0 1px 0 #000;}
+.mc-btn.green{--b:#4f9a2c;--hi:#8fe05a;--lo:#3a741d;}
+.mc-btn.blue{--b:#2f6fb5;--hi:#6aa7e8;--lo:#1e4c82;}
+.mc-btn.red{--b:#b23c2d;--hi:#e36a58;--lo:#7c2419;}
+.mc-btn.gold{--b:#c9981d;--hi:#ffe37a;--lo:#8a6410;color:#2a1f00;text-shadow:1px 1px 0 rgba(255,255,255,.35);}
+.mc-btn.big{min-height:54px;font-size:17px;width:100%;}
+.mc-btn:disabled{filter:grayscale(.8) brightness(.68);cursor:not-allowed;}
+.mc-btn:focus-visible,.slot:focus-visible,.chip:focus-visible,.menu-card:focus-visible,.link-btn:focus-visible,.mini-btn:focus-visible,.icon-btn:focus-visible,.toggle:focus-visible,.tts-btn:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,.mc-select:focus-visible,.gear-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px;}
+
+.chip-row{display:flex;flex-wrap:wrap;gap:8px;min-width:0;}
+.chip{
+  min-height:44px;padding:8px 12px;border:3px solid #0e0e0e;background:#4a4a4a;color:#e9e4d8;
+  box-shadow:inset 2px 2px 0 #6e6e6e, inset -2px -3px 0 #2a2a2a, 0 3px 0 #000;
+  font-size:13px;font-weight:700;font-family:var(--font-kor);
+}
+.chip.on{background:#4f9a2c;color:#fff;box-shadow:inset 2px 2px 0 var(--green-hi), inset -2px -3px 0 var(--green-lo), 0 3px 0 #000;text-shadow:1px 1px 0 rgba(0,0,0,.5);}
+.chip:disabled{opacity:.45;cursor:not-allowed;}
+
+.link-btn{background:none;border:none;padding:6px 8px;min-height:44px;color:#9fe0ff;font-size:13px;text-decoration:underline;cursor:pointer;font-family:var(--font-kor);}
+
+/* ===== home ===== */
+.hero{display:flex;flex-direction:column;gap:12px;background:linear-gradient(180deg,#3f6f20 0%,#355f1b 40%,#4c3319 40%,#3e2914 100%);}
+.hero-top{display:flex;align-items:center;gap:12px;}
+.hero-block{flex:0 0 auto;line-height:0;}
+.hero-block svg{width:56px;height:56px;display:block;filter:drop-shadow(3px 3px 0 rgba(0,0,0,.45));}
+.hero-title{margin:0;font-size:22px;font-weight:700;color:#fff;text-shadow:2px 2px 0 rgba(0,0,0,.6);letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere;}
+.hero-sub{margin:3px 0 0;font-size:13px;color:#f2ecdc;}
+.stat-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.stat{background:rgba(0,0,0,.4);border:2px solid #000;padding:6px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0;}
+.stat-num{font-family:var(--font-en);font-size:13px;color:var(--gold);text-shadow:1px 1px 0 #000;white-space:nowrap;}
+.stat-lbl{font-size:10px;color:#ece7d9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;}
+.menu-card{
+  display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;
+  min-height:112px;padding:14px 12px;color:#fff;border:4px solid #121212;font-family:var(--font-kor);cursor:pointer;
+  text-shadow:1px 1px 0 rgba(0,0,0,.55);
+  box-shadow:inset 3px 3px 0 rgba(255,255,255,.26), inset -3px -4px 0 rgba(0,0,0,.38), 0 4px 0 #000;
+  transition:transform .05s ease;
+}
+.menu-card:active{transform:translateY(3px);box-shadow:inset 3px 3px 0 rgba(255,255,255,.26), inset -3px -4px 0 rgba(0,0,0,.38), 0 1px 0 #000;}
+.menu-card.green{background:#357a1b;}
+.menu-card.blue{background:#255d9e;}
+.menu-card.gold{background:#8a6209;}
+.menu-card.creeper{background:#2f6b28;}
+.menu-ico{font-size:26px;line-height:1;display:flex;align-items:center;height:32px;}
+.menu-ico svg{width:30px;height:30px;display:block;}
+.menu-t{font-size:16px;font-weight:700;line-height:1.3;}
+.menu-d{font-size:12px;color:rgba(255,255,255,.9);font-weight:400;line-height:1.4;}
+
+.panel-head{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;color:var(--gold);text-shadow:1px 1px 0 #000;margin-bottom:8px;min-width:0;}
+.panel-head .link-btn{margin-left:auto;}
+.mini-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.mini-list li{display:flex;align-items:center;gap:10px;background:rgba(0,0,0,.3);border:2px solid #000;padding:8px 10px;min-width:0;}
+.mini-list b{font-family:var(--font-en);font-size:12px;color:#fff;flex:0 0 auto;}
+.mini-list span{color:#f0ebdd;font-size:14px;flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
+.mini-list .flag{font-style:normal;font-size:11px;color:#ffb4a8;flex:0 0 auto;}
+.today-panel{text-align:center;background:#31435c;}
+.today-word{font-family:var(--font-en);font-size:26px;color:#fff;text-shadow:2px 2px 0 #000;overflow-wrap:anywhere;line-height:1.35;}
+.today-mean{font-size:20px;color:var(--gold);margin-top:4px;}
+.syn-line{font-size:13px;color:#cfe7ff;margin-top:6px;overflow-wrap:anywhere;}
+.tts-btn{min-height:44px;padding:6px 12px;font-size:13px;border:2px solid #000;background:#1f4d6b;color:#d9f1ff;box-shadow:inset 2px 2px 0 #4a8cb8, inset -2px -2px 0 #123044, 0 2px 0 #000;cursor:pointer;font-family:var(--font-kor);margin-top:6px;}
+.tts-btn:active{transform:translateY(2px);}
+
+/* ===== words ===== */
+.screen-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0;}
+.screen-head h2{margin:0;font-size:20px;color:var(--gold);text-shadow:2px 2px 0 #000;}
+.screen-head .mc-btn{margin-left:auto;}
+.word-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;}
+.word-card{padding:12px;display:flex;flex-direction:column;gap:2px;}
+.wc-top{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;}
+.wc-word{font-family:var(--font-en);font-size:16px;color:#fff;text-shadow:2px 2px 0 #000;overflow-wrap:anywhere;line-height:1.35;}
+.wc-mean{font-size:16px;color:#ffe98a;overflow-wrap:anywhere;}
+.wc-syn{font-size:13px;color:#bfe6ff;margin-top:2px;overflow-wrap:anywhere;}
+.wc-foot{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px;}
+.wc-actions{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap;}
+.tag{font-size:11px;padding:3px 6px;border:2px solid #000;background:#222;color:#e6e1d5;white-space:nowrap;}
+.tag.book{background:#4a3218;}
+.tag.ok{background:#245c1b;color:#d8ffd0;}
+.tag.done{background:#1d4f5c;color:#d6f7ff;}
+.mini-btn{
+  min-height:44px;min-width:44px;padding:6px 10px;font-size:12px;font-weight:700;border:2px solid #0e0e0e;
+  background:#6b6b6b;color:#fff;box-shadow:inset 2px 2px 0 #9a9a9a, inset -2px -2px 0 #3a3a3a, 0 2px 0 #000;
+  cursor:pointer;font-family:var(--font-kor);
+}
+.mini-btn.green{background:#4f9a2c;box-shadow:inset 2px 2px 0 #8fe05a, inset -2px -2px 0 #3a741d, 0 2px 0 #000;}
+.mini-btn.red{background:#b23c2d;box-shadow:inset 2px 2px 0 #e36a58, inset -2px -2px 0 #7c2419, 0 2px 0 #000;}
+.mini-btn:active{transform:translateY(2px);}
+.mini-btn:disabled{filter:grayscale(.75) brightness(.62);cursor:not-allowed;}
+.creeper-flag{font-size:12px;color:#ffc2b8;background:#3d1410;border:2px solid #000;padding:2px 6px;white-space:nowrap;}
+
+/* ===== setup panels ===== */
+.setup-panel{display:flex;flex-direction:column;gap:10px;}
+.lead{margin:0;font-size:14px;color:#f2ede0;}
+.lead b{color:var(--gold);}
+.hl{color:#9be7ff;font-weight:700;}
+.lead code{font-family:var(--font-en);font-size:10px;background:#111;padding:2px 5px;border:1px solid #000;color:#fff;}
+.field-lbl{font-size:13px;font-weight:700;color:#ffe08a;margin-top:4px;}
+.row-wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;}
+.toggle{
+  min-height:44px;padding:8px 12px;font-size:13px;font-weight:700;border:3px solid #000;background:#444;color:#ddd;
+  box-shadow:inset 2px 2px 0 #6a6a6a, inset -2px -2px 0 #222, 0 3px 0 #000;cursor:pointer;font-family:var(--font-kor);
+}
+.toggle.on{background:#2f6b28;color:#fff;box-shadow:inset 2px 2px 0 #63b957, inset -2px -2px 0 #1c4418, 0 3px 0 #000;}
+.mc-select{
+  min-height:44px;padding:8px 10px;border:3px solid #000;background:#1e1e1e;color:#fff;font-size:13px;
+  box-shadow:inset 2px 2px 0 #444, 0 3px 0 #000;font-family:var(--font-kor);
+}
+
+/* ===== blink ===== */
+.session-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.progress-line{display:flex;gap:10px;align-items:center;font-size:13px;color:#ffe08a;flex:1 1 auto;min-width:0;}
+.progress-line span:last-child{margin-left:auto;font-family:var(--font-en);font-size:11px;color:#fff;}
+.pbar{width:100%;height:12px;background:#0d0a06;border:2px solid #000;}
+.pbar-fill{height:100%;background:repeating-linear-gradient(90deg,#ffd23e 0 6px,#d9a520 6px 10px);}
+.blink-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:22px 14px;min-height:320px;justify-content:center;background:#2d3b4d;}
+.blink-card.in-box{background:#4a2320;}
+.box-flag{font-size:12px;color:#ffd2c8;background:#2a0f0c;border:2px solid #000;padding:4px 10px;}
+.blink-word{font-family:var(--font-en);font-size:clamp(26px,9vw,52px);line-height:1.25;color:#fff;text-shadow:3px 3px 0 #000;overflow-wrap:anywhere;max-width:100%;}
+.blink-word.small{font-size:clamp(20px,6.5vw,34px);}
+.blink-hint{font-size:15px;color:#cfe7ff;}
+.blink-mean{font-size:clamp(26px,8vw,40px);color:var(--gold);font-weight:700;text-shadow:2px 2px 0 #000;overflow-wrap:anywhere;max-width:100%;}
+.syn-block{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;font-size:14px;color:#d7f0ff;max-width:100%;}
+.syn-block.empty{color:#b9c6d3;font-size:13px;}
+.syn-title{font-weight:700;color:#9fe0ff;}
+.syn-chips{display:inline-flex;flex-wrap:wrap;gap:6px;justify-content:center;}
+.syn-chip{background:#12212e;border:2px solid #000;padding:3px 8px;font-family:var(--font-kor);font-size:14px;color:#aef0ff;overflow-wrap:anywhere;}
+.blink-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin-top:6px;align-items:stretch;}
+.listen-box{display:flex;align-items:center;gap:8px;background:#101c28;border:2px solid #000;padding:8px 12px;color:#cfe7ff;font-size:14px;width:100%;max-width:420px;justify-content:center;flex-wrap:wrap;}
+.listen-box b{color:#fff;}
+.dot{width:10px;height:10px;background:#ff5252;display:inline-block;animation:pdot 1s steps(2) infinite;}
+@keyframes pdot{50%{opacity:.2;}}
+.auto-note{font-size:12px;color:#cbd8e6;}
+.note{margin:0;font-size:12.5px;color:#d9d2c2;line-height:1.55;}
+.note b{color:#fff;}
+.result-banner{width:100%;padding:12px;font-size:20px;font-weight:700;border:3px solid #000;text-align:center;}
+.result-banner.ok{background:#2c6b22;color:#fff;text-shadow:2px 2px 0 #000;}
+.result-banner.bad{background:#7c2419;color:#fff;text-shadow:2px 2px 0 #000;}
+.result-banner .reward{display:block;font-size:14px;color:#ffe98a;margin-top:4px;}
+.result-banner .sub{font-size:13px;font-weight:400;color:#ffd7cf;margin-top:4px;}
+.heard-note{font-size:13px;color:#cfe7ff;}
+
+/* ===== exam ===== */
+.exam-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 14px;text-align:center;background:#2f3a4f;}
+.exam-card.ok-panel{background:#2c4a2c;}
+.exam-card.bad-panel{background:#4a2c2a;}
+.exam-q-label{font-size:14px;color:#cfe7ff;}
+.exam-mean{font-size:clamp(28px,9vw,44px);font-weight:700;color:var(--gold);text-shadow:2px 2px 0 #000;overflow-wrap:anywhere;max-width:100%;}
+.exam-mean.small{font-size:20px;}
+.exam-input{
+  width:100%;max-width:420px;min-height:56px;padding:10px 14px;font-family:var(--font-en);font-size:20px;letter-spacing:1px;text-align:center;
+  background:#10151d;color:#fff;border:3px solid #000;box-shadow:inset 3px 3px 0 rgba(255,255,255,.08);outline:none;
+}
+.exam-input:focus{border-color:var(--gold);}
+.exam-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;align-items:stretch;}
+.exam-answer{font-family:var(--font-en);font-size:clamp(20px,7vw,32px);color:#fff;text-shadow:2px 2px 0 #000;overflow-wrap:anywhere;max-width:100%;}
+.exam-answer b{color:var(--gold);}
+.case-note{font-size:14px;color:#c9ffd2;background:#163318;border:2px solid #000;padding:8px 10px;max-width:420px;overflow-wrap:anywhere;}
+.case-note b{font-family:var(--font-en);font-size:12px;color:#fff;}
+.box-note{font-size:14px;color:#ffc9bf;background:#34120e;border:2px solid #000;padding:8px 10px;max-width:420px;}
+
+/* ===== done ===== */
+.done-panel{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:24px 14px;background:#2f3a4f;}
+.done-panel h2{margin:0;font-size:24px;color:var(--gold);text-shadow:2px 2px 0 #000;}
+.done-emoji{font-size:46px;line-height:1;}
+.score-big{font-family:var(--font-en);font-size:32px;color:#fff;text-shadow:3px 3px 0 #000;}
+.reward-line{font-size:15px;color:#ffe98a;font-weight:700;}
+.wrong-list{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:6px;max-width:100%;}
+.wrong-list > b{width:100%;font-size:13px;color:#ffc9bf;}
+.wrong-chip{background:#34120e;border:2px solid #000;padding:4px 8px;font-size:13px;color:#ffd7cf;overflow-wrap:anywhere;}
+.perfect{font-size:16px;color:#b6ffcf;font-weight:700;}
+.done-actions{display:flex;flex-direction:column;gap:10px;width:100%;max-width:420px;margin-top:8px;}
+
+/* ===== box ===== */
+.box-intro{display:flex;flex-direction:column;gap:10px;background:#3f2a1c;}
+.box-intro-row{display:flex;align-items:center;gap:12px;}
+.box-intro-row svg{width:48px;height:48px;flex:0 0 auto;}
+.box-intro-t{font-size:17px;font-weight:700;color:#ffb2a5;}
+.box-actions{display:flex;gap:8px;flex-wrap:wrap;}
+.box-actions .mc-btn{flex:1 1 140px;}
+.box-card{background:#3c2a2c;}
+.empty-box{text-align:center;padding:26px 14px;}
+.empty-emoji{font-size:40px;line-height:1.2;}
+.mastered-panel{padding:8px 12px;}
+.mastered-list{list-style:none;margin:8px 0 0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.mastered-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(0,0,0,.3);border:2px solid #000;padding:8px;font-size:14px;min-width:0;}
+.mastered-list b{font-family:var(--font-en);font-size:12px;}
+.mastered-list li > span:not(.tag){overflow-wrap:anywhere;min-width:0;}
+.mastered-list .mini-btn{margin-left:auto;}
+
+/* ===== modal ===== */
+#modalRoot{position:relative;z-index:100;}
+.modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.74);display:flex;align-items:flex-end;justify-content:center;z-index:100;}
+.modal{
+  width:100%;max-width:560px;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;
+  background:#333;border:4px solid #101010;box-shadow:inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo);padding:0;
+}
+.modal-head{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:3px solid #000;background:#241809;}
+.modal-head h2{margin:0;font-size:18px;color:var(--gold);text-shadow:2px 2px 0 #000;flex:1;min-width:0;}
+.icon-btn{min-width:44px;min-height:44px;border:3px solid #000;background:#5a5a5a;color:#fff;font-size:16px;box-shadow:inset 2px 2px 0 #888, inset -2px -2px 0 #333, 0 3px 0 #000;}
+.modal-body{padding:14px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch;}
+.modal-body h3{margin:6px 0 0;font-size:15px;color:#ffe08a;}
+.file-btn{width:100%;}
+#importPhotoInput{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}
+#photoPreview{border:3px dashed #666;background:#222;min-height:64px;display:flex;align-items:center;justify-content:center;overflow:hidden;}
+#photoPreview img{display:block;max-width:100%;max-height:220px;object-fit:contain;}
+.photo-ph{color:#9a9a9a;font-size:13px;padding:18px 8px;text-align:center;}
+.prompt-link{width:100%;}
+.import-text{width:100%;min-height:140px;padding:10px;background:#101010;color:#fff;border:3px solid #000;font-family:var(--font-kor);font-size:16px;line-height:1.6;resize:vertical;box-shadow:inset 3px 3px 0 rgba(255,255,255,.06);}
+.book-row{display:flex;align-items:center;gap:8px;}
+.book-row label{font-size:13px;color:#ffe08a;flex:0 0 auto;}
+.mc-input{flex:1 1 auto;min-width:0;min-height:44px;padding:8px 10px;background:#101010;color:#fff;border:3px solid #000;font-size:15px;box-shadow:inset 2px 2px 0 rgba(255,255,255,.06);}
+.import-preview{background:#262626;border:2px solid #000;padding:8px 10px;}
+.pv-head{font-size:13px;color:#cfe7ff;margin-bottom:6px;}
+.pv-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;}
+.pv-list li{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13.5px;border-bottom:1px dashed #444;padding:4px 0;}
+.pv-list b{font-family:var(--font-kor);font-weight:700;color:#fff;}
+.pv-list span{color:#ffe98a;}
+.pv-list em{font-style:normal;color:#9fe0ff;font-size:12px;}
+.modal-foot{display:flex;gap:8px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));border-top:3px solid #000;background:#241809;}
+.modal-foot .mc-btn{flex:1 1 0;}
+@media (min-width:640px){
+  .modal-backdrop{align-items:center;padding:20px;}
+  .modal{border:4px solid #101010;}
+}
+
+/* ===== hotbar ===== */
+#hotbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:60;
+  display:flex;justify-content:center;gap:4px;
+  background:rgba(14,9,4,.94);border-top:3px solid #000;box-shadow:0 -3px 0 rgba(255,255,255,.06);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+}
+#hotbar .slot{
+  flex:1 1 0;max-width:118px;min-width:0;min-height:54px;padding:4px 2px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:#4a4a4a;border:3px solid #111;box-shadow:inset 2px 2px 0 #6e6e6e, inset -2px -2px 0 #2c2c2c;
+  color:#e8e2d4;font-family:var(--font-kor);font-size:11px;cursor:pointer;position:relative;
+}
+#hotbar .slot:active{transform:translateY(2px);}
+#hotbar .slot.active{background:#4f9a2c;box-shadow:inset 2px 2px 0 var(--green-hi), inset -2px -2px 0 var(--green-lo);color:#fff;text-shadow:1px 1px 0 rgba(0,0,0,.5);}
+#hotbar .slot .ico{font-size:19px;line-height:1;}
+#hotbar .slot .badge{position:absolute;top:-7px;right:-4px;background:#b23c2d;color:#fff;font-family:var(--font-kor);font-size:10px;line-height:1;padding:3px 5px;border:2px solid #111;}
+
+/* ===== toast ===== */
+#toastRoot{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));z-index:200;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none;width:min(92vw,440px);}
+.toast{background:#16120c;border:3px solid #000;box-shadow:inset 2px 2px 0 #4a4a4a;color:#fff;padding:10px 14px;font-size:13.5px;text-align:center;opacity:0;transform:translateY(8px);transition:opacity .2s, transform .2s;max-width:100%;}
+.toast.show{opacity:1;transform:translateY(0);}
+.toast.ok{background:#2c6b22;}
+.toast.gold{background:#7a5a0d;}
+
+/* ===== 캐릭터 도감 ===== */
+.char-home-card{display:flex;flex-direction:column;gap:8px;background:#2c3b57;}
+.char-home-head{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:wrap;}
+.char-home-title{font-size:15px;font-weight:700;color:#d7ecff;min-width:0;}
+.char-home-title b{font-family:var(--font-en);font-size:12px;color:var(--gold);}
+.char-home-head .mini-btn{margin-left:auto;flex:0 0 auto;}
+.char-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;min-width:0;}
+.char-chip{flex:0 0 auto;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:#101828;border:2px solid #000;}
+.char-chip svg{width:36px;height:36px;display:block;}
+.char-chip.empty{color:#8fa0b8;font-family:var(--font-en);font-size:12px;}
+.char-progress{height:12px;background:#0d0a06;border:2px solid #000;width:100%;}
+.char-progress i{display:block;height:100%;background:repeating-linear-gradient(90deg,#7ee06b 0 6px,#5fc34e 6px 10px);}
+.char-sum-panel{display:flex;flex-direction:column;gap:10px;background:#2f3d46;}
+.char-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;}
+.char-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;text-align:center;min-width:0;
+  background:var(--panel);border:4px solid #141414;color:var(--text);font-family:var(--font-kor);
+  box-shadow:inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo);cursor:pointer;}
+.char-card.owned:active{transform:translateY(2px);}
+.char-card.locked{cursor:default;background:#333338;}
+.char-card.is-active{border-color:var(--gold);box-shadow:inset 3px 3px 0 var(--panel-hi), inset -3px -3px 0 var(--panel-lo), 0 0 0 2px var(--gold);}
+.char-art{width:66px;height:66px;display:flex;align-items:center;justify-content:center;background:#101014;border:2px solid #000;}
+.char-art svg{width:58px;height:58px;display:block;}
+.char-card.locked .char-art{background:#0b0b0f;}
+.char-card.locked .char-art svg{filter:brightness(0) invert(.38);opacity:.9;}
+.char-grade{font-size:10px;padding:1px 7px;border:2px solid #000;line-height:1.5;}
+.char-name{font-size:13px;font-weight:700;line-height:1.25;overflow-wrap:anywhere;}
+.char-en{font-family:var(--font-en);font-size:9px;color:#c3cdb8;line-height:1.4;overflow-wrap:anywhere;}
+.char-desc{font-size:11px;color:#dcd6c6;line-height:1.4;overflow-wrap:anywhere;}
+.char-lock-note{font-size:11px;color:#a9b4a4;}
+.char-active-badge{font-size:11px;color:var(--gold);font-weight:700;}
+.char-card .mini-btn{width:100%;margin-top:2px;}
+.sum-btn{display:flex;flex-direction:column;gap:0;line-height:1.25;padding:6px 4px;}
+.sum-btn .sum-cost{font-size:11px;color:#c8ffd8;}
+
+/* ===== 캐릭터 획득 팝업 ===== */
+@keyframes chpop{0%{transform:scale(.55) translateY(26px);opacity:0}60%{transform:scale(1.07) translateY(0);opacity:1}100%{transform:scale(1) translateY(0)}}
+@keyframes chglow{0%,100%{box-shadow:inset 0 0 0 0 rgba(255,210,62,.0), 0 0 10px 2px rgba(255,210,62,.35)}50%{box-shadow:inset 0 0 22px 4px rgba(255,210,62,.28), 0 0 22px 8px rgba(255,210,62,.6)}}
+@keyframes chspark{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx,0),-74px) scale(.2);opacity:0}}
+.char-pop .modal{animation:chpop .5s cubic-bezier(.2,1.5,.4,1) both;}
+.char-pop-body{align-items:center;text-align:center;gap:8px;}
+.char-pop-kicker{font-size:17px;font-weight:700;color:var(--gold);text-shadow:2px 2px 0 #000;}
+.char-pop-art{position:relative;width:134px;height:134px;display:flex;align-items:center;justify-content:center;margin:4px auto;
+  background:radial-gradient(circle at 50% 45%, #46551f 0%, #141414 72%);border:3px solid #000;animation:chglow 1.7s ease-in-out infinite;}
+.char-pop-art svg{width:112px;height:112px;display:block;}
+.char-spark{position:absolute;width:8px;height:8px;background:var(--gold);left:50%;top:68%;animation:chspark 1.25s linear infinite;pointer-events:none;}
+.char-pop-name{font-size:22px;font-weight:700;color:#fff;text-shadow:2px 2px 0 #000;overflow-wrap:anywhere;}
+.char-pop-sub{font-family:var(--font-en);font-size:11px;color:#cfe7ff;}
+.char-pop-desc{font-size:13.5px;color:#f0ebdd;line-height:1.55;max-width:420px;}
+.char-pop-reason{font-size:12.5px;color:#ffe98a;background:#3a2a08;border:2px solid #000;padding:6px 10px;max-width:420px;}
+.char-pop-count{font-size:12px;color:#cfe7ff;}
+@media (prefers-reduced-motion: reduce){
+  .char-pop .modal,.char-pop-art,.char-spark{animation:none!important;}
+}
+
+/* ===== 시험 힌트 ===== */
+.hint-block{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;max-width:420px;}
+.hint-word{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;max-width:100%;}
+.hint-word .hw{min-width:24px;padding:3px 2px;font-family:var(--font-en);font-size:15px;line-height:1.4;color:#8fa0b8;background:#12161f;border:2px solid #000;text-align:center;}
+.hint-word .hw.on{color:#fff;background:#2c6b22;text-shadow:1px 1px 0 #000;}
+.hint-word .hw.gap{background:transparent;border-color:transparent;min-width:8px;color:transparent;}
+.hint-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;width:100%;max-width:420px;}
+.hint-btn{background:#7a5a0d;color:#fff;box-shadow:inset 2px 2px 0 #ffe37a, inset -2px -2px 0 #4a3406, 0 2px 0 #000;}
+.hint-note{font-size:11.5px;color:#cfe7ff;line-height:1.4;}
+
+/* ===== 망각곡선 · 일일 퀘스트 ===== */
+.menu-card.review{background:#1f6b5a;}
+.menu-card.game{background:#6b2f8a;}
+.daily-panel{display:flex;flex-direction:column;gap:8px;background:#2f3a4f;}
+.daily-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;}
+.streak-badge{display:inline-flex;align-items:center;gap:4px;background:#7a2e12;border:3px solid #000;box-shadow:inset 2px 2px 0 #c8642e, inset -2px -2px 0 #4a1a08;padding:4px 10px;font-size:13px;font-weight:700;color:#ffe2b8;text-shadow:1px 1px 0 #000;white-space:nowrap;}
+.daily-title{margin-left:auto;font-size:13px;font-weight:700;color:var(--gold);}
+.quest-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.quest{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.32);border:2px solid #000;padding:8px 10px;min-width:0;}
+.quest.done{background:#1e3f22;}
+.quest.claimed{opacity:.8;}
+.q-main{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px;}
+.q-title{font-size:13.5px;font-weight:700;color:#fff;overflow-wrap:anywhere;}
+.q-bar{height:8px;background:#0d0a06;border:2px solid #000;}
+.q-bar i{display:block;height:100%;background:repeating-linear-gradient(90deg,#7ee06b 0 5px,#5fc34e 5px 9px);}
+.q-prog{font-family:var(--font-en);font-size:10px;color:#ffe08a;flex:0 0 auto;white-space:nowrap;}
+.q-claimed{font-size:12px;color:#9ff0b0;font-weight:700;flex:0 0 auto;white-space:nowrap;}
+.q-claim{flex:0 0 auto;}
+.tag.srs{background:#17384a;color:#bfe9ff;}
+.tag.srs.due{background:#6a3b10;color:#ffe0a8;}
+
+/* ===== 예문 빈칸 · 4지선다 · 받아쓰기 ===== */
+.wc-ex{font-size:12.5px;color:#bfe7c0;margin-top:3px;overflow-wrap:anywhere;}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%;max-width:420px;}
+.choice-opt{min-height:56px;padding:10px 8px;font-family:var(--font-en);font-size:14px;font-weight:700;color:#fff;background:#2f6fb5;border:3px solid #0e0e0e;box-shadow:inset 3px 3px 0 #6aa7e8, inset -3px -4px 0 #1e4c82, 0 4px 0 #000;cursor:pointer;overflow-wrap:anywhere;text-shadow:1px 1px 0 rgba(0,0,0,.5);}
+.choice-opt:active{transform:translateY(3px);}
+.cloze-sent{font-size:clamp(19px,5.6vw,26px);line-height:1.6;color:#fff;font-weight:700;text-align:center;overflow-wrap:anywhere;max-width:100%;text-shadow:2px 2px 0 #000;}
+.cloze-blank{display:inline-block;min-width:72px;padding:0 8px;border-bottom:4px solid var(--gold);color:var(--gold);font-family:var(--font-en);font-size:.82em;letter-spacing:1px;}
+.edit-word{font-family:var(--font-en);font-size:16px;color:#fff;text-shadow:2px 2px 0 #000;overflow-wrap:anywhere;}
+.edit-word span{font-family:var(--font-kor);font-size:13px;color:var(--gold);text-shadow:none;margin-left:6px;}
+
+/* ===== 미니게임 ===== */
+.games-intro{background:#3a2f55;}
+.game-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+@media (min-width:640px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+.game-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:#2f3d5c;}
+.game-ico{font-size:30px;line-height:1;}
+.game-name{font-size:18px;font-weight:700;color:var(--gold);text-shadow:2px 2px 0 #000;}
+.game-desc{font-size:13px;color:#e8e3d6;line-height:1.5;}
+.game-desc b{color:#9be7ff;}
+.game-best{font-size:12.5px;color:#ffe08a;background:rgba(0,0,0,.32);border:2px solid #000;padding:4px 8px;}
+.game-card .mc-btn{margin-top:4px;}
+.match-panel{display:flex;flex-direction:column;gap:10px;background:#2c3a52;}
+.match-info{font-size:13px;color:#cfe7ff;text-align:center;overflow-wrap:anywhere;}
+.match-info b{font-family:var(--font-en);font-size:11px;color:#fff;}
+.match-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.mc-card{min-height:74px;padding:6px 4px;display:flex;align-items:center;justify-content:center;text-align:center;border:3px solid #0e0e0e;background:#5c5148;box-shadow:inset 3px 3px 0 #8a7c70, inset -3px -4px 0 #3a332d, 0 3px 0 #000;color:#fff;cursor:pointer;font-family:var(--font-kor);overflow-wrap:anywhere;line-height:1.25;}
+.mc-card .mc-card-face{font-size:15px;font-weight:700;text-shadow:1px 1px 0 rgba(0,0,0,.55);pointer-events:none;overflow-wrap:anywhere;}
+.mc-card.flipped{background:#2f6fb5;box-shadow:inset 3px 3px 0 #6aa7e8, inset -3px -4px 0 #1e4c82, 0 3px 0 #000;}
+.mc-card.flipped.mean{background:#4f9a2c;box-shadow:inset 3px 3px 0 #8fe05a, inset -3px -4px 0 #3a741d, 0 3px 0 #000;}
+.mc-card.flipped.word .mc-card-face{font-family:var(--font-en);font-size:11px;}
+.mc-card.matched{opacity:.28;filter:grayscale(.4);}
+.mc-card:not(.flipped) .mc-card-face{font-size:20px;opacity:.75;}
+.block-panel{display:flex;flex-direction:column;gap:10px;background:#2c3a52;}
+.block-info{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:#cfe7ff;flex-wrap:wrap;}
+.block-info b{color:#fff;}
+.block-field{position:relative;height:240px;background:linear-gradient(180deg,#63a7e6 0%,#8cc6f2 70%,#5aa832 70%,#4a8f27 100%);border:3px solid #000;overflow:hidden;box-shadow:inset 2px 2px 0 rgba(255,255,255,.25);}
+.fall-block{position:absolute;left:8%;right:8%;top:0;min-height:58px;display:flex;align-items:center;justify-content:center;padding:8px 10px;text-align:center;font-family:var(--font-en);font-size:15px;font-weight:700;color:#fff;text-shadow:2px 2px 0 #000;background:#8a5a33;border:3px solid #141414;box-shadow:inset 3px 3px 0 #b98a54, inset -3px -3px 0 #5c3a1e;overflow-wrap:anywhere;line-height:1.3;}
+.fall-block.breaking{background:#c9981d;box-shadow:inset 3px 3px 0 #ffe37a, inset -3px -3px 0 #8a6410;animation:blkbreak .45s steps(3);}
+@keyframes blkbreak{0%{filter:brightness(1.9)}55%{filter:brightness(2.6);opacity:.85}100%{filter:brightness(1);opacity:.3}}
+.pick-swing{position:absolute;right:8%;bottom:12%;font-size:40px;line-height:1;animation:pickhit .45s ease-out;pointer-events:none;}
+@keyframes pickhit{0%{transform:translate(30px,-60px) rotate(-45deg);opacity:.3}70%{transform:translate(0,0) rotate(8deg);opacity:1}100%{transform:translate(0,0) rotate(0);opacity:1}}
+.blk-q{font-size:13.5px;color:#ffe08a;text-align:center;font-weight:700;overflow-wrap:anywhere;}
+.blk-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
+.blk-opt{min-height:54px;padding:8px 4px;font-family:var(--font-kor);font-size:15px;font-weight:700;color:#fff;background:#4f9a2c;border:3px solid #0e0e0e;box-shadow:inset 3px 3px 0 #8fe05a, inset -3px -4px 0 #3a741d, 0 4px 0 #000;cursor:pointer;overflow-wrap:anywhere;text-shadow:1px 1px 0 rgba(0,0,0,.5);}
+.blk-opt:active{transform:translateY(3px);}
+.blk-opt.wrong{background:#b23c2d;box-shadow:inset 3px 3px 0 #e36a58, inset -3px -4px 0 #7c2419, 0 4px 0 #000;}
+.blk-opt:disabled{opacity:.55;}
+@media (prefers-reduced-motion: reduce){
+  .fall-block.breaking,.pick-swing{animation:none!important;}
+}
+
+/* ===== 6열 단어 정보 (단원 · 영어로 단어 뜻 · 예문 해석) ===== */
+.tag.unit{background:#3a2a5e;color:#e6d8ff;}
+.wc-badges{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.w-eng{font-size:13.5px;color:#bfe6ff;margin-top:3px;overflow-wrap:anywhere;max-width:100%;}
+.w-ex{font-size:13px;color:#c9f0cf;margin-top:3px;overflow-wrap:anywhere;max-width:100%;}
+.w-ex-ko{color:#d9e4ee;padding-left:12px;margin-top:1px;}
+.w-unit{display:flex;justify-content:center;flex-wrap:wrap;margin-bottom:2px;}
+
+/* ===== 부모 설정 ===== */
+.gear-btn{
+  flex:0 0 auto;min-height:44px;padding:4px 9px;display:inline-flex;align-items:center;gap:4px;
+  border:2px solid #000;background:#3a2f0d;color:#ffe08a;font-family:var(--font-kor);font-size:11px;font-weight:700;
+  box-shadow:inset 2px 2px 0 #6a5320, inset -2px -2px 0 #1c1606, 0 2px 0 #000;white-space:nowrap;cursor:pointer;
+}
+.gear-btn:active{transform:translateY(2px);}
+.pw-err{min-height:18px;font-size:13px;font-weight:700;color:#ffb4a8;overflow-wrap:anywhere;}
+.err-text{min-height:18px;font-size:13px;font-weight:700;color:#ffb4a8;overflow-wrap:anywhere;}
+.err-text.ok{color:#9ff0b0;}
+.set-sec{display:flex;flex-direction:column;gap:8px;background:#262626;border:2px solid #000;padding:10px;min-width:0;}
+.set-sec h3{margin:0;font-size:15px;color:#ffe08a;}
+.set-sec .mc-btn{width:100%;}
+.set-sec .row-wrap .mc-btn{flex:1 1 140px;width:auto;}
+.gas-steps{margin:0;padding-left:20px;font-size:13px;color:#f0ebdd;line-height:1.6;}
+.gas-steps li{margin-bottom:4px;overflow-wrap:anywhere;}
+.gas-steps b{color:#fff;}
+.gas-code{max-height:230px;overflow:auto;margin:0;background:#0f0f0f;border:2px solid #000;color:#d7f0ff;font-family:var(--font-en);font-size:10px;line-height:1.55;padding:8px;white-space:pre;box-sizing:border-box;user-select:text;-webkit-user-select:text;}
+.sync-status{font-size:12.5px;color:#cfe7ff;overflow-wrap:anywhere;}
+.sync-msg{min-height:18px;font-size:13px;font-weight:700;color:#9ff0b0;overflow-wrap:anywhere;}
+.sync-msg.bad{color:#ffb4a8;}
+.imported-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.imported-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(0,0,0,.3);border:2px solid #000;padding:6px 8px;min-width:0;}
+.imported-list b{font-size:13px;color:#fff;overflow-wrap:anywhere;min-width:0;}
+.imported-list .muted{flex:1 1 auto;min-width:0;}
+.pw-input{width:100%;min-height:50px;font-family:var(--font-en);font-size:18px;letter-spacing:2px;text-align:center;}
+
+/* ===== responsive ===== */
+@media (max-width:420px){
+  .brand-title{font-size:13px;}
+  .stat-num{font-size:11px;}
+  .menu-grid{gap:8px;}
+  .menu-card{min-height:104px;padding:11px 10px;}
+  .menu-t{font-size:15px;}
+  .hero-title{font-size:19px;}
+}
+@media (max-width:360px){
+  #hotbar{gap:3px;padding-left:4px;padding-right:4px;}
+  #hotbar .slot{font-size:10px;}
+  #hotbar .slot .ico{font-size:17px;}
+}
+@media (max-width:340px){
+  .brand-mode{display:none;}
+  .brand-title{font-size:12px;}
+}
+@media (min-width:720px){
+  main#screen{padding-top:20px;}
+  .menu-grid{grid-template-columns:repeat(4,minmax(0,1fr));}
+}
+</style>
+</head>
+<body>
+<div id="topbar">
+  <div class="brand-row">
+    <div class="brand">
+      <span class="brand-block" id="brandBlock" aria-hidden="true"></span>
+      <div class="brand-text">
+        <div class="brand-title">⛏️ 마인크래프트 영단어</div>
+        <div class="brand-mode" id="modeBadge"></div>
+      </div>
+    </div>
+    <div class="gems">
+      <span class="gem" title="에메랄드" aria-label="에메랄드"><span class="gem-ico" id="emeraldIco" aria-hidden="true"></span><b id="emeraldCount">0</b></span>
+      <span class="gem" title="다이아몬드" aria-label="다이아몬드"><span class="gem-ico" id="diamondIco" aria-hidden="true"></span><b id="diamondCount">0</b></span>
+    </div>
+  </div>
+  <div class="hud-row">
+    <div class="level-chip"><span class="pick" id="pickWrap" aria-hidden="true"></span><span id="levelLabel">Lv.1 나무 곡괭이</span></div>
+    <div class="xp-wrap">
+      <div class="xp-bar" role="progressbar" aria-label="경험치" aria-valuemin="0" aria-valuemax="20" aria-valuenow="0" id="xpBar">
+        <div class="xp-fill" id="xpFill"></div>
+        <span class="xp-text" id="xpText">0 / 20 XP</span>
+      </div>
+    </div>
+    <button type="button" class="gear-btn" id="settingsBtn" data-act="open-settings" aria-label="부모 설정 열기"><span aria-hidden="true">⚙️</span> 설정</button>
+  </div>
+</div>
+
+<main id="screen"></main>
+
+<nav id="hotbar" aria-label="메뉴">
+  <button type="button" class="slot" data-act="go" data-screen="home"><span class="ico" aria-hidden="true">🏠</span><span>홈</span></button>
+  <button type="button" class="slot" data-act="go" data-screen="words"><span class="ico" aria-hidden="true">📖</span><span>단어장</span></button>
+  <button type="button" class="slot" data-act="go" data-screen="blink"><span class="ico" aria-hidden="true">⚡</span><span>깜빡이</span></button>
+  <button type="button" class="slot" data-act="go" data-screen="exam"><span class="ico" aria-hidden="true">✏️</span><span>시험</span></button>
+  <button type="button" class="slot" data-act="go" data-screen="box"><span class="ico" aria-hidden="true">🧨</span><span>상자</span><span class="badge" id="boxBadge" hidden>0</span></button>
+  <button type="button" class="slot" data-act="go" data-screen="games"><span class="ico" aria-hidden="true">🎮</span><span>게임</span></button>
+  <button type="button" class="slot" data-act="go" data-screen="chars"><span class="ico" aria-hidden="true">👾</span><span>도감</span></button>
+</nav>
+
+<div id="modalRoot"></div>
+<div id="toastRoot" aria-live="polite"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* =====================================================
+   기본 설정 / 저장소
+   ===================================================== */
+const IS_WEB = /*__IS_WEB__*/true;
+const LS = window.localStorage;
+const KEY = {
+  seed: 'mc_seeded',
+  stat: 'mc_vocab_stats',
+  settings: 'mc_vocab_settings',
+  inbox: 'mc_inbox',
+  legacyWords: 'mc_vocab_words',
+  wordPrefix: 'mc_word:',
+  chars: 'mc_vocab_chars',
+  srs: 'mc_vocab_srs',
+  quests: 'mc_vocab_quests',
+  importedSheets: 'mc_imported_sheets'
+};
+const DEFAULT_PARENT_PW = '1234';
+const XP_PER_LEVEL = 20;
+const LEVELS = [
+  { name: '나무 곡괭이', color: '#b98a54' },
+  { name: '돌 곡괭이', color: '#a9a9a9' },
+  { name: '철 곡괭이', color: '#e3e3e3' },
+  { name: '금 곡괭이', color: '#ffd23e' },
+  { name: '다이아 곡괭이', color: '#5be0e6' },
+  { name: '네더라이트 곡괭이', color: '#8a6f7e' }
+];
+const DEFAULT_BOOK = '기본 단어장';
+const IMPORT_BOOK = '내 단어장';
+
+/* =====================================================
+   구글 시트 자동 연동 — Apps Script 코드 (doGet)
+   ===================================================== */
+const GAS_VOCAB_CODE = [
+  '/** 마인크래프트 영단어 — 구글 시트 단어장 읽어 가기 (Google Apps Script) */',
+  'function doGet(e) {',
+  '  try {',
+  '    var ss = SpreadsheetApp.getActiveSpreadsheet();',
+  '    var sheets = ss.getSheets();',
+  '    var out = [];',
+  '    for (var s = 0; s < sheets.length; s++) {',
+  '      var sh = sheets[s];',
+  '      var values = sh.getDataRange().getDisplayValues();',
+  '      if (!values || values.length < 2) continue;',
+  '      var head = values[0];',
+  '      var col = {};',
+  '      for (var c = 0; c < head.length; c++) {',
+  '        var h = String(head[c] || "").replace(/\\s+/g, "").toLowerCase();',
+  '        if (!h) continue;',
+  '        if (col.unit == null && (h === "단원" || h === "단원명" || h === "unit")) col.unit = c;',
+  '        else if (col.word == null && (h === "단어" || h === "영어단어" || h === "영어" || h === "word")) col.word = c;',
+  '        else if (col.meaning == null && (h === "단어뜻" || h === "뜻" || h === "한글뜻" || h === "의미" || h === "meaning")) col.meaning = c;',
+  '        else if (col.engMeaning == null && (h === "영어로단어뜻" || h === "영영뜻" || h === "영영풀이" || h === "영어뜻" || h === "engmeaning")) col.engMeaning = c;',
+  '        else if (col.example == null && (h === "예문" || h === "예시문" || h === "example")) col.example = c;',
+  '        else if (col.exampleKo == null && (h === "해석" || h === "예문해석" || h === "한글해석" || h === "exampleko")) col.exampleKo = c;',
+  '      }',
+  '      if (col.word == null) continue;',
+  '      var rows = [];',
+  '      for (var r = 1; r < values.length; r++) {',
+  '        var row = values[r];',
+  '        var word = String(row[col.word] || "").trim();',
+  '        if (!word) continue;',
+  '        rows.push({',
+  '          unit: col.unit != null ? String(row[col.unit] || "").trim() : "",',
+  '          word: word,',
+  '          meaning: col.meaning != null ? String(row[col.meaning] || "").trim() : "",',
+  '          engMeaning: col.engMeaning != null ? String(row[col.engMeaning] || "").trim() : "",',
+  '          example: col.example != null ? String(row[col.example] || "").trim() : "",',
+  '          exampleKo: col.exampleKo != null ? String(row[col.exampleKo] || "").trim() : ""',
+  '        });',
+  '      }',
+  '      if (rows.length) out.push({ name: sh.getName(), rows: rows });',
+  '    }',
+  '    return jsonOut_({ ok: true, sheets: out });',
+  '  } catch (err) {',
+  '    return jsonOut_({ ok: false, message: String(err) });',
+  '  }',
+  '}',
+  '',
+  'function jsonOut_(obj) {',
+  '  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);',
+  '}'
+].join('\n');
+
+/* 초등 필수 영단어 15개 (비슷한 단어 포함) */
+const DEFAULT_WORDS = [
+  ['apple', '사과', ['fruit'], 'I ate a red apple.'],
+  ['happy', '행복한', ['glad', 'joyful'], 'She is happy today.'],
+  ['big', '큰', ['large', 'huge'], 'The elephant is big.'],
+  ['small', '작은', ['little', 'tiny'], 'The ant is very small.'],
+  ['fast', '빠른', ['quick', 'speedy'], 'The cheetah is fast.'],
+  ['pretty', '예쁜', ['beautiful', 'lovely'], 'The flower is pretty.'],
+  ['smart', '똑똑한', ['clever', 'wise'], 'The robot is smart.'],
+  ['friend', '친구', ['buddy', 'pal'], 'You are my best friend.'],
+  ['talk', '말하다', ['speak', 'say'], 'Let us talk together.'],
+  ['look', '보다', ['see', 'watch'], 'Look at the sky.'],
+  ['buy', '사다', ['purchase'], 'I will buy some milk.'],
+  ['help', '돕다', ['assist', 'aid'], 'Can you help me?'],
+  ['brave', '용감한', ['bold', 'fearless'], 'The brave knight is here.'],
+  ['clean', '깨끗한', ['tidy', 'neat'], 'My room is clean.'],
+  ['run', '달리다', ['jog', 'sprint'], 'I run in the park.']
+];
+
+let SR = null;
+try { SR = window.SpeechRecognition || window.webkitSpeechRecognition || null; } catch (e) { SR = null; }
+const SR_SUPPORTED = IS_WEB && !!SR;
+
+/* =====================================================
+   아이콘 (픽셀 SVG)
+   ===================================================== */
+const ICON = {
+  grass: '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<rect width="12" height="12" fill="#8a5a33"/>' +
+    '<rect y="0" width="12" height="4" fill="#6cc13d"/>' +
+    '<rect y="3" width="12" height="1" fill="#4a8f27"/>' +
+    '<rect x="1" y="1" width="2" height="1" fill="#8fe05a"/>' +
+    '<rect x="6" y="1" width="1" height="1" fill="#8fe05a"/>' +
+    '<rect x="9" y="2" width="2" height="1" fill="#4a8f27"/>' +
+    '<rect x="2" y="5" width="1" height="1" fill="#6b4526"/>' +
+    '<rect x="7" y="6" width="2" height="1" fill="#6b4526"/>' +
+    '<rect x="4" y="8" width="1" height="1" fill="#6b4526"/>' +
+    '<rect x="9" y="9" width="1" height="1" fill="#a06b3d"/>' +
+    '<rect x="1" y="10" width="2" height="1" fill="#6b4526"/>' +
+    '</svg>',
+  creeper: '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<rect width="8" height="8" fill="#63c74a"/>' +
+    '<rect x="0" y="0" width="8" height="1" fill="#7be060"/>' +
+    '<rect x="0" y="0" width="1" height="8" fill="#7be060" opacity=".45"/>' +
+    '<rect x="7" y="4" width="1" height="4" fill="#2f8a26" opacity=".7"/>' +
+    '<rect x="1" y="2" width="2" height="2" fill="#0f1f0c"/>' +
+    '<rect x="5" y="2" width="2" height="2" fill="#0f1f0c"/>' +
+    '<rect x="3" y="4" width="2" height="1" fill="#0f1f0c"/>' +
+    '<rect x="2" y="5" width="4" height="2" fill="#0f1f0c"/>' +
+    '<rect x="3" y="7" width="2" height="1" fill="#0f1f0c"/>' +
+    '</svg>',
+  sword: '<svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<rect x="12" y="1" width="3" height="1" fill="#d6fdff"/>' +
+    '<rect x="11" y="2" width="3" height="1" fill="#9ff3f7"/>' +
+    '<rect x="10" y="3" width="3" height="1" fill="#9ff3f7"/>' +
+    '<rect x="9" y="4" width="3" height="1" fill="#5be0e6"/>' +
+    '<rect x="8" y="5" width="3" height="1" fill="#5be0e6"/>' +
+    '<rect x="7" y="6" width="3" height="1" fill="#5be0e6"/>' +
+    '<rect x="6" y="7" width="3" height="1" fill="#2fa9b5"/>' +
+    '<rect x="5" y="8" width="3" height="1" fill="#2fa9b5"/>' +
+    '<rect x="3" y="9" width="4" height="2" fill="#c9a03a"/>' +
+    '<rect x="2" y="10" width="4" height="2" fill="#8a6410"/>' +
+    '<rect x="2" y="11" width="3" height="3" fill="#8a5a33"/>' +
+    '<rect x="1" y="13" width="3" height="2" fill="#5c3a1e"/>' +
+    '</svg>',
+  chest: '<svg viewBox="0 0 12 10" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<rect width="12" height="10" fill="#2a190b"/>' +
+    '<rect x="1" y="1" width="10" height="8" fill="#b0762f"/>' +
+    '<rect x="1" y="1" width="10" height="3" fill="#cf9442"/>' +
+    '<rect x="1" y="4" width="10" height="1" fill="#2a190b"/>' +
+    '<rect x="5" y="3" width="2" height="3" fill="#ffd23e"/>' +
+    '<rect x="5" y="4" width="2" height="1" fill="#7a5a12"/>' +
+    '<rect x="1" y="5" width="1" height="4" fill="#8a5a24"/>' +
+    '<rect x="10" y="5" width="1" height="4" fill="#8a5a24"/>' +
+    '<rect x="1" y="8" width="10" height="1" fill="#7a4c1c"/>' +
+    '</svg>',
+  emerald: '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<path d="M2 0h4v1h1v1h1v4h-1v1h-1v1h-4v-1h-1v-1h-1v-4h1v-1h1z" fill="#22c95e"/>' +
+    '<rect x="2" y="1" width="2" height="1" fill="#8ff0b4"/>' +
+    '<rect x="1" y="3" width="1" height="2" fill="#43e07c"/>' +
+    '<rect x="5" y="5" width="2" height="1" fill="#128a3d"/>' +
+    '<rect x="3" y="6" width="2" height="1" fill="#128a3d"/>' +
+    '</svg>',
+  diamond: '<svg viewBox="0 0 8 8" shape-rendering="crispEdges" aria-hidden="true">' +
+    '<path d="M2 1h4v1h1v1h1v2h-1v1h-1v1h-4v-1h-1v-1h-1v-2h1v-1h1z" fill="#4fd8e0"/>' +
+    '<rect x="2" y="2" width="2" height="1" fill="#d6fdff"/>' +
+    '<rect x="1" y="4" width="1" height="1" fill="#9ff3f7"/>' +
+    '<rect x="5" y="5" width="2" height="1" fill="#1f8f99"/>' +
+    '<rect x="3" y="6" width="2" height="1" fill="#1f8f99"/>' +
+    '</svg>',
+  pick: function (color) {
+    const c = color || '#b98a54';
+    return '<svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">' +
+      '<rect x="4" y="0" width="5" height="2" fill="' + c + '"/>' +
+      '<rect x="2" y="1" width="2" height="2" fill="' + c + '"/>' +
+      '<rect x="9" y="2" width="2" height="3" fill="' + c + '"/>' +
+      '<rect x="10" y="5" width="2" height="2" fill="' + c + '"/>' +
+      '<rect x="9" y="7" width="2" height="1" fill="' + c + '"/>' +
+      '<rect x="1" y="9" width="2" height="2" fill="#8a5a33"/>' +
+      '<rect x="2" y="8" width="2" height="2" fill="#8a5a33"/>' +
+      '<rect x="3" y="7" width="2" height="2" fill="#8a5a33"/>' +
+      '<rect x="4" y="6" width="2" height="2" fill="#8a5a33"/>' +
+      '<rect x="5" y="5" width="2" height="2" fill="#8a5a33"/>' +
+      '<rect x="6" y="4" width="2" height="2" fill="#8a5a33"/>' +
+      '<rect x="7" y="3" width="2" height="2" fill="#8a5a33"/>' +
+      '</svg>';
+  }
+};
+
+/* =====================================================
+   마인크래프트 캐릭터 20종 (픽셀 SVG)
+   ===================================================== */
+const CHAR_GRADE = {
+  common:    { label: '일반', bg: '#3f4a3a', fg: '#dff0d4', weight: 10, cost: 4 },
+  rare:      { label: '희귀', bg: '#1f4d7a', fg: '#c6e8ff', weight: 6,  cost: 6 },
+  epic:      { label: '영웅', bg: '#4a2b7a', fg: '#e6d2ff', weight: 3,  cost: 8 },
+  legendary: { label: '전설', bg: '#6d4f06', fg: '#ffe98a', weight: 1,  cost: 10 }
+};
+const CHAR_GACHA_EM = 3;
+const CHAR_COST = { common: 4, rare: 6, epic: 8, legendary: 10 };
+
+const SPRITE = {
+  steve: { w: 12, pal: { h: '#46291a', s: '#d9a06a', e: '#2c3ba6', m: '#8c4a3a', c: '#37bdbd', p: '#3a3aa8' }, px: [
+    '..hhhhhhhh..', '.hhhhhhhhhh.', '.hssssssssh.', '.hseesseesh.', '.hsssmmsssh.', '.hssssssssh.',
+    '.sccccccccs.', '.sccccccccs.', '.sccccccccs.', '..pppppppp..', '..ppp..ppp..', '..ppp..ppp..'] },
+  alex: { w: 12, pal: { h: '#d9722c', s: '#eebc8e', e: '#2c3ba6', m: '#8c4a3a', c: '#4fae3f', p: '#6a4a2a' }, px: [
+    '..hhhhhhhh..', '.hhhhhhhhhh.', '.hhsssssshh.', '.hseesseesh.', '.hsssmmsssh.', '.hssssssssh.',
+    'hhcccccccchh', '.hcccccccch.', '.sccccccccs.', '..pppppppp..', '..ppp..ppp..', '..ppp..ppp..'] },
+  zombie: { w: 12, pal: { z: '#75a04c', e: '#16220f', m: '#3d5a24', c: '#3aa0a0', p: '#3d3d72' }, px: [
+    '..zzzzzzzz..', '.zzzzzzzzzz.', '.zzzzzzzzzz.', '.zzeesseezz.', '.zzzzmmzzzz.', '.zzzzzzzzzz.',
+    '.zccccccccz.', '.zccccccccz.', '..cccccccc..', '..pppppppp..', '..ppp.pppp..', '..ppp...ppp.'] },
+  skeleton: { w: 12, pal: { b: '#e8e8da', e: '#1f1f1f', m: '#2a2a2a' }, px: [
+    '..bbbbbbbb..', '.bbbbbbbbbb.', '.bbbbbbbbbb.', '.bbeebbeebb.', '.bbbbbbbbbb.', '..bmbmbmbm..',
+    '...bbbbbb...', '.bbbbbbbbbb.', '..b.bbbb.b..', '...bbbbbb...', '...bb..bb...', '...bb..bb...'] },
+  spider: { w: 12, pal: { b: '#33333f', r: '#e0433a' }, px: [
+    '............', '.b..bbbb..b.', '..bbbbbbbb..', '..brrbbbrrb.', '..bbbbbbbb..', '.bbbbbbbbbb.',
+    '.bbbbbbbbbb.', '..bbbbbbbb..', '.b..bbbb..b.', '.b........b.', 'b..........b', '............'] },
+  pig: { w: 12, pal: { p: '#e79aa8', e: '#2a2024', m: '#c76f84' }, px: [
+    '............', '..pppppppp..', '.pppppppppp.', '.ppeppppepp.', '.pppppppppp.', '.pppmmmpppp.',
+    '.pppmmmpppp.', '.pppppppppp.', '.pppppppppp.', '..pp....pp..', '..pp....pp..', '............'] },
+  sheep: { w: 12, pal: { w: '#eeeade', f: '#d9b58c', m: '#8a6a4a', g: '#8d8d8d' }, px: [
+    '..wwwwwwww..', '.wwwwwwwwww.', 'wwwwwwwwwwww', 'wwwwffffwwww', 'wwwwffffwwww', 'wwwwfmmfwwww',
+    '.wwwwwwwwww.', 'wwwwwwwwwwww', '.wwwwwwwwww.', '..gg....gg..', '..gg....gg..', '............'] },
+  creeper: { w: 12, pal: { c: '#58c34a', d: '#10240f' }, px: [
+    '..cccccccc..', '.cccccccccc.', 'cccccccccccc', 'ccddccccddcc', 'ccddccccddcc', 'cccccddccccc',
+    'cccddddddccc', 'cccddccddccc', 'cccddccddccc', 'cccccccccccc', '.cccccccccc.', '..cccccccc..'] },
+  enderman: { w: 12, pal: { b: '#17172a', p: '#a35cf0' }, px: [
+    '..bbbbbbbb..', '..bbbbbbbb..', '.bbppbbppbb.', '..bbbbbbbb..', '...bbbbbb...', '.bbbbbbbbbb.',
+    '.bb.bbbb.bb.', '.bb.bbbb.bb.', '.bb.bbbb.bb.', '.bbbbbbbbbb.', '..bb....bb..', '..bb....bb..'] },
+  slime: { w: 12, pal: { s: '#63cf47', d: '#123a12', m: '#1d4a1a' }, px: [
+    '............', '..ssssssss..', '.ssssssssss.', 'ssssssssssss', 'ssddssssddss', 'ssddssssddss',
+    'sssssmmsssss', 'ssssssssssss', 'ssssssssssss', '.ssssssssss.', '..ssssssss..', '............'] },
+  villager: { w: 12, pal: { f: '#c9a27a', e: '#2f7a3a', n: '#b0866a', r: '#6b4a2f' }, px: [
+    '..ffffffff..', '.ffffffffff.', '.ffeeffeeff.', '.ffffnnffff.', '.ffffnnffff.', '.ffffffffff.',
+    '.rrrrrrrrrr.', '.rrrrrrrrrr.', '.rrrrrrrrrr.', '.rrrrrrrrrr.', '.rrrrrrrrrr.', '..rrrrrrrr..'] },
+  wolf: { w: 12, pal: { g: '#9a9aab', w: '#f0f0f0', e: '#2a2a2a', m: '#4a4a4a' }, px: [
+    '.gg......gg.', '.gggggggggg.', '.gwwwwwwwwg.', '.gweewweewg.', '.gwwwmmwwwg.', '.gwwwwwwwwg.',
+    '.gggggggggg.', '..gggggggg..', '..gggggggg..', '..gg....gg..', '..gg....gg..', '............'] },
+  cat: { w: 12, pal: { o: '#e8a13c', e: '#2a2a2a', m: '#d97a8c' }, px: [
+    '.oo....oo...', '.oooooooooo.', '.oooooooooo.', '.ooeooooeoo.', '.oooommoooo.', '.oooooooooo.',
+    '..oooooooo..', '..oooooooo..', '.oooooooooo.', '..oo....oo..', '..oo....oo..', '............'] },
+  bee: { w: 12, pal: { y: '#f0c93a', k: '#2b2b2b', w: '#dcefff' }, px: [
+    '.w........w.', 'ww........ww', '.w.yyyyyy.w.', '..ykyyyyky..', '..yyyyyyyy..', '..kkkkkkkk..',
+    '..yyyyyyyy..', '..kkkkkkkk..', '..yyyyyyyy..', '...yyyyyy...', '....k..k....', '............'] },
+  golem: { w: 12, pal: { g: '#c6c6ce', r: '#c04a36' }, px: [
+    '..gggggggg..', '.gggggggggg.', '.gggggggggg.', '.ggrrggrrgg.', '.gggggggggg.', '..gggggggg..',
+    'gggggggggggg', 'gggggggggggg', 'gggggggggggg', '.gggggggggg.', '..ggg..ggg..', '..gg....gg..'] },
+  blaze: { w: 12, pal: { y: '#ffd23e', e: '#3a2a00', o: '#f08a1e' }, px: [
+    '...yyyyyy...', '..yyyyyyyy..', '..yeyyyyey..', '..yyyyyyyy..', '...yyyyyy...', '.oo.oooo.oo.',
+    '.oo.oooo.oo.', '.oo.oooo.oo.', '...oo..oo...', '...oo..oo...', '....o..o....', '............'] },
+  ghast: { w: 12, pal: { w: '#ededed', r: '#c23b3b' }, px: [
+    '..wwwwwwww..', '.wwwwwwwwww.', 'wwwwwwwwwwww', 'wwrrwwwwrrww', 'wwrrwwwwrrww', 'wwwwwwwwwwww',
+    'wwwwwwwwwwww', '.wwwwwwwwww.', '.w.ww.ww.ww.', '.w..w..w..w.', '............', '............'] },
+  axolotl: { w: 12, pal: { p: '#f2a6be', k: '#2a2a38', m: '#c06a86' }, px: [
+    'pp........pp', '.p.pppppp.p.', '..pppppppp..', '..pkkppkkp..', '..pppppppp..', '..ppmmmmpp..',
+    '...pppppp...', '...pppppp...', '..pppppppp..', '.pp.pp.pp.p.', '..p......p..', '............'] },
+  warden: { w: 12, pal: { b: '#1d3a4c', c: '#3ee0d0' }, px: [
+    'b..........b', '..bbbbbbbb..', 'bbbbbbbbbbbb', 'bbbccbbccbbb', '.bbbbbbbbbb.', '..bccccccb..',
+    '..bccccccb..', '.bbbbbbbbbb.', '.bbbbbbbbbb.', '..bbbbbbbb..', '..bb....bb..', '..bb....bb..'] },
+  dragon: { w: 12, pal: { b: '#1b1428', p: '#a35cf0' }, px: [
+    '.b........b.', 'bb..bbbb..bb', 'bbbbbbbbbbbb', '.bbbbbbbbbb.', '..bbbbbbbb..', '..bppbbppb..',
+    '...bbbbbb...', '...bbbbbb...', '..bbbbbbbb..', '.bb..bb..bb.', '.....bb.....', '....bbbb....'] }
+};
+
+const CHARS = [
+  { id: 'steve', name: '스티브', en: 'Steve', grade: 'common', desc: '청록옷을 입은 마크 세상의 첫 주인공!' },
+  { id: 'alex', name: '알렉스', en: 'Alex', grade: 'common', desc: '주황 머리 사냥꾼. 스티브의 좋은 친구예요.' },
+  { id: 'zombie', name: '좀비', en: 'Zombie', grade: 'common', desc: '밤이면 우르르 몰려오는 초록 친구.' },
+  { id: 'skeleton', name: '스켈레톤', en: 'Skeleton', grade: 'common', desc: '활을 쏘는 뼈다귀 몬스터. 뼛가루를 줘요.' },
+  { id: 'spider', name: '거미', en: 'Spider', grade: 'common', desc: '천장을 타고 다니는 여덟 다리 친구.' },
+  { id: 'pig', name: '돼지', en: 'Pig', grade: 'common', desc: '당근을 들면 따라오는 분홍 친구.' },
+  { id: 'sheep', name: '양', en: 'Sheep', grade: 'common', desc: '털을 깎으면 양털 3개! 물감으로 색칠도 해요.' },
+  { id: 'creeper', name: '크리퍼', en: 'Creeper', grade: 'rare', desc: '가까이 가면 쉬이익 하고 터져요. 뒤에서 살금살금!' },
+  { id: 'enderman', name: '엔더맨', en: 'Enderman', grade: 'rare', desc: '눈을 마주치면 화가 나요. 보라색 눈이 반짝!' },
+  { id: 'slime', name: '슬라임', en: 'Slime', grade: 'rare', desc: '초록 젤리 몬스터. 통통 튀어요.' },
+  { id: 'villager', name: '주민', en: 'Villager', grade: 'rare', desc: '에메랄드로 물건을 사고파는 마을 주민. 흠~' },
+  { id: 'wolf', name: '늑대', en: 'Wolf', grade: 'rare', desc: '뼈를 주면 꼬리를 흔들며 따라오는 친구!' },
+  { id: 'cat', name: '고양이', en: 'Cat', grade: 'rare', desc: '마을에서 만나는 수염 친구. 크리퍼를 쫓아내요.' },
+  { id: 'bee', name: '꿀벌', en: 'Bee', grade: 'rare', desc: '꽃을 찾아 날아다니며 꿀을 모아요.' },
+  { id: 'golem', name: '철 골렘', en: 'Iron Golem', grade: 'epic', desc: '마을을 지키는 쇠 로봇 친구. 팔이 아주 길어요.' },
+  { id: 'blaze', name: '블레이즈', en: 'Blaze', grade: 'epic', desc: '불꽃 막대기 몬스터. 네더 요새를 지켜요.' },
+  { id: 'ghast', name: '가스트', en: 'Ghast', grade: 'epic', desc: '하늘을 나는 하얀 유령. 불덩이를 던져요.' },
+  { id: 'axolotl', name: '액솔로틀', en: 'Axolotl', grade: 'epic', desc: '물속에서 만나는 분홍 도롱뇽. 숨을 오래 참게 해 줘요.' },
+  { id: 'warden', name: '워든', en: 'Warden', grade: 'legendary', desc: '깊은 어둠의 수호자. 발소리만 들어도 알아채요.' },
+  { id: 'dragon', name: '엔더 드래곤', en: 'Ender Dragon', grade: 'legendary', desc: '엔더 월드의 마지막 보스! 이기면 진짜 용사예요.' }
+];
+
+function charById(id) {
+  for (let i = 0; i < CHARS.length; i++) if (CHARS[i].id === id) return CHARS[i];
+  return null;
+}
+function charGrade(c) { return CHAR_GRADE[c && c.grade] || CHAR_GRADE.common; }
+function josaEul(name) {
+  const s = String(name || '');
+  if (!s) return '을';
+  const code = s.charCodeAt(s.length - 1);
+  if (code < 0xAC00 || code > 0xD7A3) return '을';
+  return ((code - 0xAC00) % 28) === 0 ? '를' : '을';
+}
+function charOwnedCount() {
+  let n = 0;
+  for (let i = 0; i < CHARS.length; i++) if (charState.owned[CHARS[i].id]) n++;
+  return n;
+}
+const _svgCache = {};
+function charSVG(id) {
+  if (_svgCache[id]) return _svgCache[id];
+  const sp = SPRITE[id];
+  if (!sp) return '';
+  const w = sp.w || 12;
+  let rects = '';
+  for (let y = 0; y < sp.px.length; y++) {
+    const row = sp.px[y];
+    let x = 0;
+    while (x < w) {
+      const ch = row.charAt(x);
+      if (!ch || ch === '.' || !sp.pal[ch]) { x++; continue; }
+      let run = 1;
+      while (x + run < w && row.charAt(x + run) === ch) run++;
+      rects += '<rect x="' + x + '" y="' + y + '" width="' + run + '" height="1" fill="' + sp.pal[ch] + '"/>';
+      x += run;
+    }
+  }
+  const out = '<svg viewBox="0 0 ' + w + ' ' + sp.px.length + '" shape-rendering="crispEdges" aria-hidden="true">' + rects + '</svg>';
+  _svgCache[id] = out;
+  return out;
+}
+function pickWeightedChar(pool) {
+  let total = 0;
+  for (let i = 0; i < pool.length; i++) total += charGrade(pool[i]).weight;
+  let r = Math.random() * total;
+  for (let i = 0; i < pool.length; i++) {
+    r -= charGrade(pool[i]).weight;
+    if (r <= 0) return pool[i];
+  }
+  return pool[pool.length - 1];
+}
+
+/* =====================================================
+   상태
+   ===================================================== */
+let words = [];
+let stats = { xp: 0, emeralds: 0, diamonds: 0, totalAnswered: 0, totalCorrect: 0 };
+let settings = { autoReveal: true, autoSec: 5, shuffle: true, parentPw: DEFAULT_PARENT_PW, sheetUrl: '', sheetSyncedAt: 0 };
+let importedSheets = {};
+let charState = { owned: {}, active: null, streak: 0, starter: false };
+let srs = {};
+let quests = { streak: { count: 0, lastDate: '' }, daily: { date: '', words: 0, exam: 0, game: 0, claimed: {} }, bestMatch: null, bestBlock: 0 };
+
+const S = {
+  screen: 'home',
+  wordFilter: 'ALL',
+  modal: null,
+  importPhoto: null,
+  importText: '',
+  importBook: IMPORT_BOOK,
+  pendingDelete: null,
+  boxOpenMastered: false,
+  blinkRange: 'ALL',
+  blink: null,
+  examRange: 'ALL',
+  examCount: 'all',
+  exam: null,
+  charQueue: [],
+  charShowing: null,
+  examMode: 'spell',
+  editId: null,
+  editDraft: null,
+  match: null,
+  block: null,
+  pwErr: '',
+  syncMsg: '',
+  pwChangeMsg: '',
+  showGas: false
+};
+
+/* =====================================================
+   유틸
+   ===================================================== */
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+  });
+}
+function shuffleInPlace(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function makeId(word) {
+  return String(word || '').trim().toLowerCase().replace(/[^a-z0-9가-힣]+/g, '_').replace(/^_+|_+$/g, '');
+}
+
+/* =====================================================
+   단어 텍스트 파서
+   "apple 사과 / happy 행복한, 기쁜" → [{word, meaning, synonyms}]
+   ===================================================== */
+const HANGUL_RE = /[가-힣]/;
+
+function parseEntry(s) {
+  s = String(s || '').trim();
+  if (!s) return null;
+  let word = '', rest = '';
+  let pm = s.match(/^([A-Za-z][A-Za-z'’\-. ]*?)\s*[\(（]\s*(.+?)\s*[\)）]\s*$/);
+  if (pm) {
+    word = pm[1].trim(); rest = pm[2].trim();
+  } else {
+    const m = s.match(/^([A-Za-z][A-Za-z'’\-.]*(?:\s+[A-Za-z][A-Za-z'’\-.]*)*)\s*(.*)$/);
+    if (m && HANGUL_RE.test(s)) {
+      word = m[1].trim(); rest = m[2].trim();
+    } else if (m && !HANGUL_RE.test(s)) {
+      const m2 = s.match(/^([A-Za-z][A-Za-z'’\-]*(?:\s+[A-Za-z][A-Za-z'’\-]*)?)\s*[:=\-–—,]\s*(.+)$/);
+      if (!m2) return null;
+      word = m2[1].trim(); rest = m2[2].trim();
+    } else {
+      const m3 = s.match(/^(.+?)\s*[:=\-–—\t]\s*([A-Za-z][A-Za-z'’\- ]*)$/);
+      if (m3 && HANGUL_RE.test(m3[1])) { word = m3[2].trim(); rest = m3[1].trim(); }
+      else return null;
+    }
+  }
+  rest = rest.replace(/^[\s:=\-–—,→>\/|]+/, '').trim();
+  if (!word || !rest) return null;
+  const meanings = rest.split(/\s*[,，\/·•]\s*/).map(function (x) { return x.trim(); }).filter(Boolean);
+  if (!meanings.length) return null;
+  return { word: word, meaning: meanings[0], synonyms: meanings.slice(1) };
+}
+
+function parseVocabText(text) {
+  const out = [];
+  const lines = String(text || '').split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    let line = lines[i].replace(/\u00A0/g, ' ').trim();
+    if (!line) continue;
+    line = line.replace(/^\s*(?:[-•*·>]+|\d+\s*[.)])\s*/, '').trim();
+    if (!line) continue;
+    let parts = line.split(/\s*[;|｜]\s*/);
+    let next = [];
+    for (let a = 0; a < parts.length; a++) {
+      const sub = parts[a].split(/\s+\/\s+(?=[A-Za-z0-9])/);
+      for (let b = 0; b < sub.length; b++) next.push(sub[b]);
+    }
+    /* 한글 뜻 바로 뒤에 붙은 '/영어단어'도 새 단어로 나누기: "apple 사과/happy 행복한" */
+    parts = next.map(function (x) {
+      return x.replace(/([가-힣])\s*\/\s*(?=[A-Za-z])/g, '$1\u0001');
+    }).join('\u0001').split('\u0001');
+    for (let p = 0; p < parts.length; p++) {
+      let entry = parts[p];
+      let ex = '';
+      const ix = entry.indexOf('::');
+      if (ix >= 0) { ex = entry.slice(ix + 2).trim(); entry = entry.slice(0, ix).trim(); }
+      const parsed = parseEntry(entry);
+      if (parsed) { if (ex) parsed.example = ex; out.push(parsed); }
+    }
+  }
+  return out;
+}
+
+/* =====================================================
+   단어 모델 / 저장
+   ===================================================== */
+function normalizeWord(raw) {
+  if (!raw) return null;
+  if (typeof raw === 'string') {
+    const p = parseEntry(raw);
+    if (!p) return null;
+    raw = p;
+  }
+  const w = String(raw.word || '').trim();
+  if (!w) return null;
+  let syn = raw.synonyms;
+  if (typeof syn === 'string') syn = syn.split(/[,，\/·]/);
+  if (!Array.isArray(syn)) syn = [];
+  syn = syn.map(function (x) { return String(x).trim(); }).filter(Boolean);
+  const id = String(raw.id || makeId(w));
+  if (!id) return null;
+  return {
+    id: id,
+    word: w,
+    meaning: String(raw.meaning || '').trim(),
+    synonyms: syn,
+    unit: String(raw.unit || '').trim(),
+    engMeaning: String(raw.engMeaning || '').trim(),
+    book: String(raw.book || DEFAULT_BOOK).trim() || DEFAULT_BOOK,
+    wrongCount: Math.max(0, Number(raw.wrongCount) || 0),
+    correctCount: Math.max(0, Number(raw.correctCount) || 0),
+    mastered: !!raw.mastered,
+    addedAt: Number(raw.addedAt) || 0,
+    example: raw.example != null ? String(raw.example).trim() : '',
+    exampleKo: raw.exampleKo != null ? String(raw.exampleKo).trim() : ''
+  };
+}
+
+function sortWords() {
+  words.sort(function (a, b) { return (a.addedAt || 0) - (b.addedAt || 0) || a.word.localeCompare(b.word); });
+}
+function findWord(id) {
+  for (let i = 0; i < words.length; i++) if (words[i].id === id) return words[i];
+  return null;
+}
+function persistWord(w) {
+  LS.setItem(KEY.wordPrefix + w.id, JSON.stringify(w));
+  const i = words.findIndex(function (x) { return x.id === w.id; });
+  if (i >= 0) words[i] = w; else words.push(w);
+}
+function removeWordById(id) {
+  LS.removeItem(KEY.wordPrefix + id);
+  words = words.filter(function (x) { return x.id !== id; });
+}
+function persistStats() { LS.setItem(KEY.stat, JSON.stringify(stats)); }
+function persistSettings() { LS.setItem(KEY.settings, JSON.stringify(settings)); }
+
+function fmtDateTime(ts) {
+  const t = Number(ts) || 0;
+  if (!t) return '';
+  const d = new Date(t);
+  const p = function (n) { return String(n).padStart(2, '0'); };
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function loadImportedSheets() {
+  const fresh = {};
+  try {
+    const raw = JSON.parse(LS.getItem(KEY.importedSheets) || 'null');
+    if (Array.isArray(raw)) {
+      raw.forEach(function (n) { if (typeof n === 'string' && n) fresh[n] = { at: 0, count: 0 }; });
+    } else if (raw && typeof raw === 'object') {
+      for (const k in raw) {
+        if (!Object.prototype.hasOwnProperty.call(raw, k)) continue;
+        const v = raw[k];
+        fresh[k] = { at: Math.max(0, Number(v && v.at) || 0), count: Math.max(0, Number(v && v.count) || 0) };
+      }
+    }
+  } catch (e) { /* ignore broken */ }
+  importedSheets = fresh;
+}
+function persistImportedSheets() { try { LS.setItem(KEY.importedSheets, JSON.stringify(importedSheets)); } catch (e) { /* ignore */ } }
+
+/* =====================================================
+   캐릭터 도감 저장
+   ===================================================== */
+function persistChars() {
+  try { LS.setItem(KEY.chars, JSON.stringify(charState)); } catch (e) { /* ignore */ }
+}
+function loadChars() {
+  const fresh = { owned: {}, active: null, streak: 0, starter: false };
+  try {
+    const raw = JSON.parse(LS.getItem(KEY.chars) || 'null');
+    if (raw && typeof raw === 'object') {
+      if (raw.owned && typeof raw.owned === 'object') {
+        for (const k in raw.owned) {
+          if (Object.prototype.hasOwnProperty.call(raw.owned, k) && charById(k)) {
+            fresh.owned[k] = raw.owned[k] || { at: 0 };
+          }
+        }
+      }
+      fresh.active = (raw.active && fresh.owned[raw.active]) ? raw.active : null;
+      fresh.streak = Math.max(0, Number(raw.streak) || 0);
+      fresh.starter = !!raw.starter;
+    }
+  } catch (e) { /* ignore broken */ }
+  charState = fresh;
+  if (!charState.active) {
+    for (let i = 0; i < CHARS.length; i++) {
+      if (charState.owned[CHARS[i].id]) { charState.active = CHARS[i].id; break; }
+    }
+  }
+  /* 처음 온 친구에게는 스티브를 선물 (다른 저장값은 건드리지 않음) */
+  if (!charState.starter) {
+    charState.starter = true;
+    if (!charState.owned.steve) charState.owned.steve = { at: Date.now(), starter: true };
+    if (!charState.active) charState.active = 'steve';
+    persistChars();
+  }
+}
+function noteAnswerStreak(ok) {
+  charState.streak = ok ? (Number(charState.streak) || 0) + 1 : 0;
+  persistChars();
+  if (ok && charState.streak >= 5) {
+    charState.streak = 0;
+    persistChars();
+    unlockRandomChar('5연속 정답!');
+  }
+}
+function grantChar(c, reason) {
+  if (!c || charState.owned[c.id]) return null;
+  charState.owned[c.id] = { at: Date.now() };
+  if (!charState.active) charState.active = c.id;
+  persistChars();
+  S.charQueue.push({ id: c.id, reason: reason || '' });
+  openCharPopup();
+  return c;
+}
+function unlockRandomChar(reason) {
+  const pool = CHARS.filter(function (c) { return !charState.owned[c.id]; });
+  if (!pool.length) return null;
+  return grantChar(pickWeightedChar(pool), reason);
+}
+function openCharPopup() {
+  if (S.modal === 'char') return;
+  if (!S.charQueue.length) return;
+  S.modal = 'char';
+  S.charShowing = S.charQueue.shift();
+  renderModal();
+}
+function closeCharPopup() {
+  S.modal = null;
+  S.charShowing = null;
+  renderModal();
+  if (S.charQueue.length) {
+    setTimeout(function () { if (!S.modal && S.charQueue.length) openCharPopup(); }, 140);
+  }
+}
+
+function importParsed(list, book) {
+  let added = 0, updated = 0;
+  const now = Date.now();
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
+    const id = makeId(p.word);
+    if (!id) continue;
+    const existing = findWord(id);
+    if (existing) {
+      let changed = false;
+      if (p.meaning && p.meaning !== existing.meaning) { existing.meaning = p.meaning; changed = true; }
+      (p.synonyms || []).forEach(function (s) {
+        if (s && existing.synonyms.indexOf(s) < 0) { existing.synonyms.push(s); changed = true; }
+      });
+      if (p.example && String(p.example).trim() !== (existing.example || '')) { existing.example = String(p.example).trim(); changed = true; }
+      if (changed) { persistWord(existing); updated++; }
+    } else {
+      const w = normalizeWord({ id: id, word: p.word, meaning: p.meaning, synonyms: p.synonyms || [], example: p.example || '', book: book || IMPORT_BOOK, addedAt: now + i + 1 });
+      if (w) { persistWord(w); added++; }
+    }
+  }
+  sortWords();
+  return { added: added, updated: updated };
+}
+
+function seedDefaults() {
+  for (let i = 0; i < DEFAULT_WORDS.length; i++) {
+    const d = DEFAULT_WORDS[i];
+    const w = normalizeWord({ id: makeId(d[0]), word: d[0], meaning: d[1], synonyms: d[2], example: d[3] || '', book: DEFAULT_BOOK, addedAt: i + 1 });
+    if (w) { LS.setItem(KEY.wordPrefix + w.id, JSON.stringify(w)); words.push(w); }
+  }
+  LS.setItem(KEY.seed, '1');
+}
+
+function loadAll() {
+  words = [];
+  const map = new Map();
+  const keys = [];
+  for (let i = 0; i < LS.length; i++) {
+    const k = LS.key(i);
+    if (k && k.indexOf(KEY.wordPrefix) === 0) keys.push(k);
+  }
+  keys.sort();
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    try {
+      const w = normalizeWord(JSON.parse(LS.getItem(k)));
+      if (w && !map.has(k.slice(KEY.wordPrefix.length))) {
+        w.id = k.slice(KEY.wordPrefix.length);
+        map.set(w.id, w);
+        words.push(w);
+      }
+    } catch (e) { /* skip broken */ }
+  }
+
+  /* 0) 이미 저장된 단어가 있었는지 기억 (기본 15개를 채울지 결정) */
+  const hadStoredWords = words.length > 0;
+
+  try {
+    const st = JSON.parse(LS.getItem(KEY.stat) || 'null');
+    if (st && typeof st === 'object') {
+      stats = {
+        xp: Math.max(0, Number(st.xp) || 0),
+        emeralds: Math.max(0, Number(st.emeralds) || 0),
+        diamonds: Math.max(0, Number(st.diamonds) || 0),
+        totalAnswered: Math.max(0, Number(st.totalAnswered) || 0),
+        totalCorrect: Math.max(0, Number(st.totalCorrect) || 0)
+      };
+    }
+  } catch (e) { /* keep defaults */ }
+
+  try {
+    const se = JSON.parse(LS.getItem(KEY.settings) || 'null');
+    if (se && typeof se === 'object') {
+      settings = {
+        autoReveal: se.autoReveal !== undefined ? !!se.autoReveal : settings.autoReveal,
+        autoSec: Number(se.autoSec) || settings.autoSec,
+        shuffle: se.shuffle !== undefined ? !!se.shuffle : settings.shuffle,
+        parentPw: (se.parentPw !== undefined && se.parentPw !== null && String(se.parentPw) !== '') ? String(se.parentPw) : DEFAULT_PARENT_PW,
+        sheetUrl: typeof se.sheetUrl === 'string' ? se.sheetUrl : '',
+        sheetSyncedAt: Math.max(0, Number(se.sheetSyncedAt) || 0)
+      };
+    }
+  } catch (e) { /* keep defaults */ }
+
+  /* 캐릭터 도감 (기존 저장값과 별개의 키) */
+  loadChars();
+  /* 망각곡선 복습 · 일일 퀘스트 (기존 저장값과 별개의 키) */
+  loadSrs();
+  loadQuests();
+  /* 구글 시트에서 이미 가져온 날짜 시트 기록 (별개의 키) */
+  loadImportedSheets();
+
+  /* 1) 채팅/관리자용 수신함(mc_inbox): "apple 사과" 같은 줄글 → 단어로 합쳐 넣기 */
+  const inbox = LS.getItem(KEY.inbox);
+  if (inbox && inbox.trim()) {
+    const list = parseVocabText(inbox);
+    if (list.length) importParsed(list, IMPORT_BOOK);
+    LS.removeItem(KEY.inbox);
+  }
+  /* 2) mc_vocab_words (JSON 배열)로 넣어 준 단어도 합쳐 넣기 */
+  const legacy = LS.getItem(KEY.legacyWords);
+  if (legacy) {
+    try {
+      const arr = JSON.parse(legacy);
+      if (Array.isArray(arr)) {
+        for (let i = 0; i < arr.length; i++) {
+          const w = normalizeWord(arr[i]);
+          if (w && !findWord(w.id)) { persistWord(w); }
+        }
+        sortWords();
+      }
+    } catch (e) { /* ignore */ }
+    LS.removeItem(KEY.legacyWords);
+  }
+  /* 3) 처음 열었고 저장된 단어가 하나도 없을 때만 기본 15개 채우기 (기존 저장값은 절대 덮어쓰지 않음) */
+  if (!LS.getItem(KEY.seed)) {
+    if (!hadStoredWords) seedDefaults();
+    else LS.setItem(KEY.seed, '1');
+  }
+  sortWords();
+}
+
+function wordsInRange(range) {
+  if (range === 'DUE') return srsDueWords();
+  if (range === 'BOX') return words.filter(function (w) { return w.wrongCount > 0 && !w.mastered; });
+  if (range === 'ALL' || !range) return words.slice();
+  if (range.indexOf('BOOK:') === 0) {
+    const book = range.slice(5);
+    return words.filter(function (w) { return w.book === book; });
+  }
+  return words.slice();
+}
+function bookList() {
+  const out = [];
+  words.forEach(function (w) { if (out.indexOf(w.book) < 0) out.push(w.book); });
+  const isDate = function (b) { return /^\d{4}-\d{2}-\d{2}/.test(String(b)); };
+  const dateBooks = out.filter(isDate).sort(function (a, b) { return String(b).localeCompare(String(a)); });
+  const otherBooks = out.filter(function (b) { return !isDate(b); });
+  return dateBooks.concat(otherBooks);
+}
+function rangeLabel(range) {
+  if (range === 'ALL') return '전체 단어';
+  if (range === 'DUE') return '🔁 오늘의 복습';
+  if (range === 'BOX') return '🧨 자주 틀리는 단어';
+  if (range && range.indexOf('BOOK:') === 0) return range.slice(5);
+  return String(range || '');
+}
+
+/* =====================================================
+   망각곡선 복습(SRS) · 일일 퀘스트 · 예문 도우미
+   ===================================================== */
+const SRS_INTERVALS = [0, 1, 3, 7, 14, 30]; /* level 0~5 → 맞히면 이 간격(일) 뒤 다시 복습 */
+const DAY_MS = 24 * 60 * 60 * 1000;
+const QUEST_DEFS = [
+  { key: 'words', ico: '⚡', title: '오늘 단어 10개 풀기', goal: 10, em: 3 },
+  { key: 'exam', ico: '✏️', title: '시험 1번 보기', goal: 1, em: 2 },
+  { key: 'game', ico: '🎮', title: '미니게임 1판 하기', goal: 1, em: 2 }
+];
+
+function loadSrs() {
+  const fresh = {};
+  try {
+    const raw = JSON.parse(LS.getItem(KEY.srs) || 'null');
+    if (raw && typeof raw === 'object') {
+      for (const k in raw) {
+        if (!Object.prototype.hasOwnProperty.call(raw, k)) continue;
+        const v = raw[k];
+        if (!v || typeof v !== 'object') continue;
+        fresh[k] = {
+          level: Math.max(0, Math.min(5, Number(v.level) || 0)),
+          nextReviewAt: Number(v.nextReviewAt) || 0,
+          lastAt: Number(v.lastAt) || 0
+        };
+      }
+    }
+  } catch (e) { /* ignore broken */ }
+  srs = fresh;
+}
+function persistSrs() { try { LS.setItem(KEY.srs, JSON.stringify(srs)); } catch (e) { /* ignore */ } }
+function srsMark(id, ok) {
+  if (!id) return null;
+  const cur = srs[id] || { level: 0, nextReviewAt: 0, lastAt: 0 };
+  const now = Date.now();
+  let level, next;
+  if (ok) {
+    level = Math.min(5, (Number(cur.level) || 0) + 1);
+    next = now + SRS_INTERVALS[level] * DAY_MS;
+  } else {
+    level = 0;
+    next = now; /* 틀리면 오늘 다시 */
+  }
+  srs[id] = { level: level, nextReviewAt: next, lastAt: now };
+  persistSrs();
+  return srs[id];
+}
+function srsDue(w) {
+  const s = srs[w.id];
+  return !s || (Number(s.nextReviewAt) || 0) <= Date.now();
+}
+function srsDueWords() {
+  return words.filter(srsDue).sort(function (a, b) {
+    const sa = srs[a.id] ? Number(srs[a.id].nextReviewAt) || 0 : 0;
+    const sb = srs[b.id] ? Number(srs[b.id].nextReviewAt) || 0 : 0;
+    return sa - sb;
+  });
+}
+function srsTag(w) {
+  const s = srs[w.id];
+  if (!s || (Number(s.nextReviewAt) || 0) <= Date.now()) return '<span class="tag srs due">🔁 오늘 복습</span>';
+  const days = Math.max(1, Math.ceil((Number(s.nextReviewAt) - Date.now()) / DAY_MS));
+  return '<span class="tag srs">🔁 ' + days + '일 뒤 복습</span>';
+}
+
+function dateKey(d) {
+  const t = d || new Date();
+  return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+}
+function loadQuests() {
+  const fresh = { streak: { count: 0, lastDate: '' }, daily: { date: '', words: 0, exam: 0, game: 0, claimed: {} }, bestMatch: null, bestBlock: 0 };
+  try {
+    const raw = JSON.parse(LS.getItem(KEY.quests) || 'null');
+    if (raw && typeof raw === 'object') {
+      if (raw.streak && typeof raw.streak === 'object') {
+        fresh.streak.count = Math.max(0, Number(raw.streak.count) || 0);
+        fresh.streak.lastDate = String(raw.streak.lastDate || '');
+      }
+      if (raw.daily && typeof raw.daily === 'object') {
+        fresh.daily.date = String(raw.daily.date || '');
+        fresh.daily.words = Math.max(0, Number(raw.daily.words) || 0);
+        fresh.daily.exam = Math.max(0, Number(raw.daily.exam) || 0);
+        fresh.daily.game = Math.max(0, Number(raw.daily.game) || 0);
+        const c = raw.daily.claimed && typeof raw.daily.claimed === 'object' ? raw.daily.claimed : {};
+        fresh.daily.claimed = { words: !!c.words, exam: !!c.exam, game: !!c.game };
+      }
+      fresh.bestMatch = Number(raw.bestMatch) > 0 ? Number(raw.bestMatch) : null;
+      fresh.bestBlock = Math.max(0, Number(raw.bestBlock) || 0);
+    }
+  } catch (e) { /* ignore broken */ }
+  quests = fresh;
+  ensureDaily(false);
+}
+function persistQuests() { try { LS.setItem(KEY.quests, JSON.stringify(quests)); } catch (e) { /* ignore */ } }
+function ensureDaily(save) {
+  const t = dateKey();
+  if (!quests.daily || quests.daily.date !== t) {
+    quests.daily = { date: t, words: 0, exam: 0, game: 0, claimed: { words: false, exam: false, game: false } };
+    if (save) persistQuests();
+  }
+  if (!quests.daily.claimed) quests.daily.claimed = { words: false, exam: false, game: false };
+  return quests.daily;
+}
+function questDef(key) {
+  for (let i = 0; i < QUEST_DEFS.length; i++) if (QUEST_DEFS[i].key === key) return QUEST_DEFS[i];
+  return null;
+}
+function touchStreak() {
+  ensureDaily(true);
+  const today = dateKey();
+  if (quests.streak.lastDate === today) return;
+  const yest = dateKey(new Date(Date.now() - DAY_MS));
+  quests.streak.count = (quests.streak.lastDate === yest) ? (Number(quests.streak.count) || 0) + 1 : 1;
+  quests.streak.lastDate = today;
+  persistQuests();
+}
+function dailyAdd(key, n) {
+  const d = ensureDaily(true);
+  const q = questDef(key);
+  if (!q) return;
+  d[key] = Math.min(q.goal, (Number(d[key]) || 0) + (n || 1));
+  touchStreak();
+  persistQuests();
+}
+function currentStreak() {
+  const today = dateKey();
+  const yest = dateKey(new Date(Date.now() - DAY_MS));
+  return (quests.streak.lastDate === today || quests.streak.lastDate === yest) ? (Number(quests.streak.count) || 0) : 0;
+}
+function claimQuest(key) {
+  const d = ensureDaily(true);
+  const q = questDef(key);
+  if (!q || (Number(d[key]) || 0) < q.goal || d.claimed[key]) return;
+  d.claimed[key] = true;
+  grantReward(0, q.em, 0);
+  let allClaimed = true;
+  for (let i = 0; i < QUEST_DEFS.length; i++) if (!d.claimed[QUEST_DEFS[i].key]) allClaimed = false;
+  if (allClaimed) grantReward(0, 0, 1);
+  persistQuests();
+  renderHeader();
+  render();
+  toast('🎁 보상으로 에메랄드 +' + q.em + '개 받았어요!', 'ok');
+  if (allClaimed) setTimeout(function () { toast('💎 오늘의 퀘스트 3개 완료! 다이아몬드 +1', 'gold'); }, 430);
+}
+
+/* ---- 예문 / 빈칸 문제 도우미 ---- */
+function builtinExample(id) {
+  for (let i = 0; i < DEFAULT_WORDS.length; i++) if (makeId(DEFAULT_WORDS[i][0]) === id) return DEFAULT_WORDS[i][3] || '';
+  return '';
+}
+function exampleAuto(w) {
+  const m = String(w.meaning || '').trim();
+  const word = String(w.word || '').trim();
+  if (/다$/.test(m)) return 'I like to ' + word + '.';
+  if (/(한|운|은|는|던|큰|쁜|른|긴|로운|스러운|없는|있는|많은)$/.test(m)) return 'It is very ' + word + '.';
+  return 'This is a ' + word + '.';
+}
+function escapeRegExp(s) { return String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+function tryCloze(src, word) {
+  if (!src || !word) return null;
+  const re = new RegExp('(^|[^A-Za-z])(' + escapeRegExp(word) + ')(?=[^A-Za-z]|$)', 'i');
+  const m = re.exec(src);
+  if (!m) return null;
+  const start = m.index + m[1].length;
+  return { before: src.slice(0, start), after: src.slice(start + word.length) };
+}
+function clozeParts(w) {
+  const word = String(w.word || '').trim();
+  const userEx = (w.example ? String(w.example).trim() : '') || builtinExample(w.id);
+  if (userEx) {
+    const r = tryCloze(userEx, word);
+    if (r) return r;
+  }
+  const auto = exampleAuto(w);
+  return tryCloze(auto, word) || { before: auto, after: '' };
+}
+function openEdit(id) {
+  const w = findWord(id);
+  if (!w) return;
+  S.editId = id;
+  S.editDraft = {
+    meaning: w.meaning,
+    synonyms: (w.synonyms || []).join(', '),
+    unit: w.unit || '',
+    engMeaning: w.engMeaning || '',
+    example: (w.example || builtinExample(id) || ''),
+    exampleKo: w.exampleKo || ''
+  };
+  S.modal = 'edit';
+  render();
+}
+function saveEdit() {
+  const w = findWord(S.editId);
+  const d = S.editDraft;
+  if (!w || !d) { S.modal = null; render(); return; }
+  const meaning = String(d.meaning || '').trim();
+  if (meaning) w.meaning = meaning;
+  w.synonyms = String(d.synonyms || '').split(/[,，\/·]/).map(function (x) { return x.trim(); }).filter(Boolean);
+  w.unit = String(d.unit || '').trim();
+  w.engMeaning = String(d.engMeaning || '').trim();
+  w.example = String(d.example || '').trim();
+  w.exampleKo = String(d.exampleKo || '').trim();
+  persistWord(w);
+  S.modal = null; S.editId = null; S.editDraft = null;
+  render();
+  toast('단어를 수정했어요 ✏️', 'ok');
+}
+
+/* =====================================================
+   레벨 / 보상
+   ===================================================== */
+function levelOf(xp) { return Math.floor((Number(xp) || 0) / XP_PER_LEVEL) + 1; }
+function levelInfo(level) {
+  const idx = Math.min(LEVELS.length - 1, Math.max(0, level - 1));
+  return LEVELS[idx];
+}
+function grantReward(xp, em, di) {
+  const before = levelOf(stats.xp);
+  stats.xp += xp || 0;
+  stats.emeralds += em || 0;
+  stats.diamonds += di || 0;
+  persistStats();
+  const after = levelOf(stats.xp);
+  if (after > before) {
+    const info = levelInfo(after);
+    setTimeout(function () { toast('🎉 레벨 업! Lv.' + after + ' ' + info.name, 'gold'); }, 380);
+  }
+}
+
+/* =====================================================
+   토스트 / TTS
+   ===================================================== */
+function toast(msg, kind) {
+  const root = document.getElementById('toastRoot');
+  if (!root) return;
+  /* 토스트가 너무 많이 쌓여 화면을 가리지 않도록 최신 3개만 보여 준다 */
+  while (root.children.length >= 3) root.removeChild(root.firstChild);
+  const el = document.createElement('div');
+  el.className = 'toast ' + (kind || '');
+  el.textContent = msg;
+  root.appendChild(el);
+  requestAnimationFrame(function () { el.classList.add('show'); });
+  setTimeout(function () {
+    el.classList.remove('show');
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
+  }, 2000);
+}
+function ttsAvailable() {
+  try { return typeof window !== 'undefined' && 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function'; }
+  catch (e) { return false; }
+}
+function ttsBtn(word) {
+  return ttsAvailable() ? '<button type="button" class="tts-btn" data-act="speak" data-word="' + esc(word) + '" aria-label="발음 듣기">🔊 발음 듣기</button>' : '';
+}
+function ttsIconBtn(word) {
+  return ttsAvailable() ? '<button type="button" class="mini-btn" data-act="speak" data-word="' + esc(word) + '" aria-label="발음 듣기">🔊</button>' : '';
+}
+function speakWord(word) {
+  try {
+    if (!ttsAvailable()) { toast('이 기기에서는 소리를 낼 수 없어요'); return; }
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(word);
+    u.lang = 'en-US';
+    u.rate = 0.85;
+    u.pitch = 1;
+    try {
+      const voices = window.speechSynthesis.getVoices() || [];
+      for (let i = 0; i < voices.length; i++) {
+        if (/en[-_](US|GB)/i.test(voices[i].lang)) { u.voice = voices[i]; break; }
+      }
+    } catch (e) { /* ignore */ }
+    window.speechSynthesis.speak(u);
+  } catch (e) {
+    toast('소리를 낼 수 없어요');
+  }
+}
+
+/* =====================================================
+   공통 조각
+   ===================================================== */
+function synBlock(w) {
+  if (!w.synonyms || !w.synonyms.length) {
+    return '<div class="syn-block empty">🔁 비슷한 단어: 아직 없어요</div>';
+  }
+  return '<div class="syn-block"><span class="syn-title">🔁 비슷한 단어</span><span class="syn-chips">' +
+    w.synonyms.map(function (s) { return '<span class="syn-chip">' + esc(s) + '</span>'; }).join('') +
+    '</span></div>';
+}
+/* 6열 데이터(단원 · 영어로 단어 뜻 · 예문 해석)가 있을 때만 보여 주는 공통 조각 */
+function wordExtraHTML(w, skipExample) {
+  let h = '';
+  if (w.unit) h += '<div class="w-unit"><span class="tag unit">📘 ' + esc(w.unit) + '</span></div>';
+  if (w.engMeaning) h += '<div class="w-eng">영어로: ' + esc(w.engMeaning) + '</div>';
+  if (!skipExample && w.example) h += '<div class="w-ex">📝 ' + esc(w.example) + '</div>';
+  if (!skipExample && w.exampleKo) h += '<div class="w-ex w-ex-ko">↳ ' + esc(w.exampleKo) + '</div>';
+  return h;
+}
+function rangeChips(selected, act) {
+  const boxN = wordsInRange('BOX').length;
+  const arr = [{ k: 'ALL', label: '전체 단어', n: words.length }, { k: 'DUE', label: '🔁 오늘의 복습', n: srsDueWords().length }];
+  bookList().forEach(function (b) {
+    arr.push({ k: 'BOOK:' + b, label: b, n: words.filter(function (w) { return w.book === b; }).length });
+  });
+  arr.push({ k: 'BOX', label: '🧨 자주 틀리는 단어', n: boxN });
+  return arr.map(function (r) {
+    return '<button type="button" class="chip ' + (selected === r.k ? 'on' : '') + '" data-act="' + act + '" data-range="' + esc(r.k) + '" ' +
+      (r.n === 0 ? 'disabled' : '') + '>' + esc(r.label) + ' (' + r.n + ')</button>';
+  }).join('');
+}
+
+/* =====================================================
+   화면: 캐릭터 도감 / 획득 팝업
+   ===================================================== */
+function viewHomeCharCard() {
+  const ownedList = CHARS.filter(function (c) { return !!charState.owned[c.id]; });
+  const total = CHARS.length;
+  const owned = ownedList.length;
+  let strip = ownedList.slice(0, 8).map(function (c) {
+    return '<span class="char-chip" title="' + esc(c.name) + '">' + charSVG(c.id) + '</span>';
+  }).join('');
+  if (owned > 8) strip += '<span class="char-chip empty">+' + (owned - 8) + '</span>';
+  const blanks = Math.max(0, Math.min(4, 8 - owned));
+  for (let i = 0; i < blanks; i++) strip += '<span class="char-chip empty">?</span>';
+  return '' +
+    '<section class="mc-panel char-home-card">' +
+      '<div class="char-home-head">' +
+        '<span class="char-home-title">👾 마크 캐릭터 도감 <b>' + owned + '/' + total + '</b></span>' +
+        '<button type="button" class="mini-btn green" data-act="home-chars">도감 열기 👉</button>' +
+      '</div>' +
+      '<div class="char-strip">' + strip + '</div>' +
+      '<div class="char-progress"><i style="width:' + Math.round((owned / total) * 100) + '%"></i></div>' +
+      '<p class="note">' + (owned >= total
+        ? '🏆 20종을 모두 모았어요! 정말 대단해요!'
+        : '시험 80점·만점, 5연속 정답, 상자 졸업 → 새 캐릭터! (에메랄드로도 소환)') + '</p>' +
+    '</section>';
+}
+
+function viewChars() {
+  const owned = charOwnedCount();
+  const total = CHARS.length;
+  const allOwned = owned >= total;
+  const rarePool = CHARS.filter(function (c) { return !charState.owned[c.id] && c.grade !== 'common'; });
+  return '' +
+    '<div class="screen-head"><h2>👾 마크 캐릭터 도감</h2><span class="muted">' + owned + ' / ' + total + '</span></div>' +
+    '<section class="mc-panel char-sum-panel">' +
+      '<div class="char-progress"><i style="width:' + Math.round((owned / total) * 100) + '%"></i></div>' +
+      '<p class="lead">시험 <b>80점</b>·<b>만점</b>, <b>5연속 정답</b>, <b>크리퍼 상자 졸업</b>을 하면 새 캐릭터가 나타나요!<br>에메랄드·다이아몬드로도 소환할 수 있어요.</p>' +
+      '<div class="box-actions">' +
+        '<button type="button" class="mc-btn green" data-act="char-gacha-em" ' + (allOwned || stats.emeralds < CHAR_GACHA_EM ? 'disabled' : '') + '>🎁 새 캐릭터 소환 (에메랄드 ' + CHAR_GACHA_EM + ')</button>' +
+        '<button type="button" class="mc-btn blue" data-act="char-gacha-di" ' + (allOwned || !rarePool.length || stats.diamonds < 1 ? 'disabled' : '') + '>💎 희귀 이상 확정 (다이아 1)</button>' +
+      '</div>' +
+      '<p class="note">' + (allOwned
+        ? '🏆 20종을 모두 모았어요! 정말 대단해요!'
+        : '💚 에메랄드 ' + (stats.emeralds || 0) + '개 · 💎 다이아몬드 ' + (stats.diamonds || 0) + '개 · 문제를 맞히면 에메랄드 1개를 받아요') + '</p>' +
+    '</section>' +
+    '<div class="char-grid">' + CHARS.map(viewCharCard).join('') + '</div>' +
+    '<p class="note" style="text-align:center">모은 캐릭터를 누르면 내 프로필(대표) 캐릭터로 장착돼요 ⭐</p>';
+}
+
+function viewCharCard(c) {
+  const g = charGrade(c);
+  const owned = !!charState.owned[c.id];
+  const isActive = charState.active === c.id;
+  const gradeTag = '<span class="char-grade" style="background:' + g.bg + ';color:' + g.fg + '">' + g.label + '</span>';
+  if (owned) {
+    return '' +
+      '<button type="button" class="char-card owned ' + c.grade + (isActive ? ' is-active' : '') + '" data-act="char-set-active" data-id="' + esc(c.id) + '" aria-label="' + esc(c.name) + ' 대표로 장착">' +
+        gradeTag +
+        '<span class="char-art">' + charSVG(c.id) + '</span>' +
+        '<span class="char-name">' + esc(c.name) + '</span>' +
+        '<span class="char-en">' + esc(c.en) + '</span>' +
+        '<span class="char-desc">' + esc(c.desc) + '</span>' +
+        '<span class="char-active-badge">' + (isActive ? '⭐ 대표 캐릭터' : '대표로 장착') + '</span>' +
+      '</button>';
+  }
+  const cost = CHAR_COST[c.grade] || 4;
+  return '' +
+    '<div class="char-card locked ' + c.grade + '">' +
+      gradeTag +
+      '<span class="char-art" aria-hidden="true">' + charSVG(c.id) + '</span>' +
+      '<span class="char-name">???</span>' +
+      '<span class="char-lock-note">아직 못 만났어요</span>' +
+      '<button type="button" class="mini-btn sum-btn" data-act="char-summon" data-id="' + esc(c.id) + '" ' + (stats.emeralds < cost ? 'disabled' : '') + '><span>🔮 소환</span><span class="sum-cost">💚 ' + cost + '개</span></button>' +
+    '</div>';
+}
+
+function charPopupHTML() {
+  const info = S.charShowing || {};
+  const c = charById(info.id);
+  if (!c) return '';
+  const g = charGrade(c);
+  const owned = charOwnedCount();
+  let sparks = '';
+  for (let i = 0; i < 6; i++) {
+    const dx = (i % 2 ? 1 : -1) * (18 + i * 6);
+    sparks += '<i class="char-spark" style="--dx:' + dx + 'px;margin-left:' + (i * 9 - 22) + 'px;animation-delay:' + (i * 0.19).toFixed(2) + 's"></i>';
+  }
+  return '' +
+    '<div class="modal-backdrop char-pop" data-act="close-char-bg">' +
+      '<div class="modal mc-panel" role="dialog" aria-modal="true" aria-label="새 캐릭터 획득">' +
+        '<div class="modal-body char-pop-body">' +
+          '<div class="char-pop-kicker">🎉 새 캐릭터 획득!</div>' +
+          '<div class="char-pop-art">' + charSVG(c.id) + sparks + '</div>' +
+          '<div class="char-pop-name">' + esc(c.name) + '</div>' +
+          '<div class="char-pop-sub">' + esc(c.en) + ' · ' + g.label + '</div>' +
+          '<div class="char-pop-desc">' + esc(c.desc) + '</div>' +
+          (info.reason ? '<div class="char-pop-reason">📣 ' + esc(info.reason) + '</div>' : '') +
+          '<div class="char-pop-count">👾 도감 ' + owned + ' / ' + CHARS.length + '</div>' +
+        '</div>' +
+        '<div class="modal-foot">' +
+          '<button type="button" class="mc-btn" data-act="close-char">확인</button>' +
+          '<button type="button" class="mc-btn green" data-act="char-open-book">👾 도감 보기</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function summonTargetChar(id) {
+  const c = charById(id);
+  if (!c) return;
+  if (charState.owned[id]) { toast('이미 도감에 있어요!'); return; }
+  const cost = CHAR_COST[c.grade] || 4;
+  if (stats.emeralds < cost) { toast('에메랄드가 ' + (cost - stats.emeralds) + '개 더 필요해요 💚'); return; }
+  stats.emeralds -= cost;
+  persistStats();
+  renderHeader();
+  grantChar(c, '에메랄드 ' + cost + '개로 불러냈어요!');
+  render();
+}
+function summonRandomChar() {
+  const pool = CHARS.filter(function (c) { return !charState.owned[c.id]; });
+  if (!pool.length) { toast('도감을 모두 모았어요! 🏆'); return; }
+  if (stats.emeralds < CHAR_GACHA_EM) { toast('에메랄드가 ' + (CHAR_GACHA_EM - stats.emeralds) + '개 더 필요해요 💚'); return; }
+  stats.emeralds -= CHAR_GACHA_EM;
+  persistStats();
+  renderHeader();
+  grantChar(pickWeightedChar(pool), '에메랄드 ' + CHAR_GACHA_EM + '개로 불러냈어요!');
+  render();
+}
+function summonRarePlusChar() {
+  const pool = CHARS.filter(function (c) { return !charState.owned[c.id] && c.grade !== 'common'; });
+  if (!pool.length) { toast('희귀 이상 캐릭터를 모두 모았어요!'); return; }
+  if (stats.diamonds < 1) { toast('다이아몬드가 필요해요 💎'); return; }
+  stats.diamonds -= 1;
+  persistStats();
+  renderHeader();
+  grantChar(pickWeightedChar(pool), '다이아몬드로 불러냈어요! (희귀 이상)');
+  render();
+}
+
+/* =====================================================
+   화면: 홈
+   ===================================================== */
+function viewDailyPanel() {
+  const d = ensureDaily(false);
+  const streak = currentStreak();
+  const items = QUEST_DEFS.map(function (q) {
+    const n = Math.min(q.goal, Number(d[q.key]) || 0);
+    const done = n >= q.goal;
+    const claimed = !!d.claimed[q.key];
+    const pct = Math.round((n / q.goal) * 100);
+    return '<li class="quest' + (done ? ' done' : '') + (claimed ? ' claimed' : '') + '" data-quest="' + q.key + '">' +
+      '<div class="q-main"><div class="q-title">' + q.ico + ' ' + esc(q.title) + '</div>' +
+      '<div class="q-bar"><i style="width:' + pct + '%"></i></div></div>' +
+      (claimed
+        ? '<span class="q-claimed">✅ 받았어요</span>'
+        : (done
+          ? '<button type="button" class="mini-btn green q-claim" data-act="quest-claim" data-key="' + q.key + '">🎁 보상 받기 (💚' + q.em + ')</button>'
+          : '<span class="q-prog">' + n + ' / ' + q.goal + '</span>')) +
+      '</li>';
+  }).join('');
+  return '' +
+    '<section class="mc-panel daily-panel">' +
+      '<div class="daily-head">' +
+        '<span class="streak-badge" id="streakBadge">🔥 ' + streak + '일 연속 학습</span>' +
+        '<span class="daily-title">오늘의 퀘스트</span>' +
+      '</div>' +
+      '<ul class="quest-list">' + items + '</ul>' +
+      '<p class="note">' + (streak > 0 ? '오늘도 해내고 있어요! 멈추지 말고 이어 가요 🔥' : '오늘 단어를 하나 풀면 연속 학습이 시작돼요!') + ' · 3가지 보상을 모두 받으면 💎 다이아몬드 +1</p>' +
+    '</section>';
+}
+
+function viewHome() {
+  const box = wordsInRange('BOX');
+  const dueN = srsDueWords().length;
+  const level = levelOf(stats.xp);
+  const info = levelInfo(level);
+  const todayIdx = (new Date().getDate() + new Date().getMonth()) % (words.length || 1);
+  const todayWord = words.length ? words[todayIdx] : null;
+  const preview = words.slice(0, 4);
+  const activeChar = charById(charState.active);
+  return '' +
+    '<section class="hero mc-panel">' +
+      '<div class="hero-top">' +
+        '<div class="hero-block" aria-hidden="true">' + (activeChar ? charSVG(activeChar.id) : ICON.grass) + '</div>' +
+        '<div>' +
+          '<h1 class="hero-title">⛏️ 마인크래프트 영단어</h1>' +
+          '<p class="hero-sub">' + (activeChar ? '⭐ 대표: ' + esc(activeChar.name) + ' · 오늘도 단어를 캐 보자!' : '아들아, 오늘도 영어 단어를 캐 보자!') + '</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="stat-row">' +
+        '<div class="stat"><span class="stat-num">' + words.length + '</span><span class="stat-lbl">📚 단어</span></div>' +
+        '<div class="stat"><span class="stat-num">' + stats.totalAnswered + '</span><span class="stat-lbl">⚡ 푼 문제</span></div>' +
+        '<div class="stat"><span class="stat-num">' + box.length + '</span><span class="stat-lbl">🧨 상자</span></div>' +
+        '<div class="stat"><span class="stat-num">Lv.' + level + '</span><span class="stat-lbl">' + esc(info.name) + '</span></div>' +
+      '</div>' +
+    '</section>' +
+    viewDailyPanel() +
+    viewHomeCharCard() +
+    '<section class="menu-grid">' +
+      '<button type="button" class="menu-card green" data-act="home-blink">' +
+        '<span class="menu-ico" aria-hidden="true">⚡</span>' +
+        '<span class="menu-t">깜빡이로 외우기</span>' +
+        '<span class="menu-d">카드를 보고 뜻을 말해 봐요!</span>' +
+      '</button>' +
+      '<button type="button" class="menu-card blue" data-act="home-exam">' +
+        '<span class="menu-ico" aria-hidden="true">' + ICON.sword + '</span>' +
+        '<span class="menu-t">단어 시험</span>' +
+        '<span class="menu-d">스펠링 · 4지선다 · 예문 빈칸 · 받아쓰기</span>' +
+      '</button>' +
+      '<button type="button" class="menu-card review" data-act="home-review">' +
+        '<span class="menu-ico" aria-hidden="true">🔁</span>' +
+        '<span class="menu-t">오늘의 복습 (' + dueN + '개)</span>' +
+        '<span class="menu-d">' + (dueN ? '망각곡선 복습 · 오늘 볼 단어예요!' : '오늘은 다 복습했어요! 🎉') + '</span>' +
+      '</button>' +
+      '<button type="button" class="menu-card game" data-act="home-games">' +
+        '<span class="menu-ico" aria-hidden="true">🎮</span>' +
+        '<span class="menu-t">미니게임</span>' +
+        '<span class="menu-d">카드 짝맞추기 · 블록 깨기</span>' +
+      '</button>' +
+      '<button type="button" class="menu-card gold" data-act="home-add">' +
+        '<span class="menu-ico" aria-hidden="true">📸</span>' +
+        '<span class="menu-t">단어 추가</span>' +
+        '<span class="menu-d">사진 / 글자 붙여넣기</span>' +
+      '</button>' +
+      '<button type="button" class="menu-card creeper" data-act="home-box">' +
+        '<span class="menu-ico" aria-hidden="true">' + ICON.creeper + '</span>' +
+        '<span class="menu-t">자주 틀리는 단어장</span>' +
+        '<span class="menu-d">' + (box.length ? box.length + '개 단어가 기다려요!' : '상자가 비어 있어요!') + '</span>' +
+      '</button>' +
+    '</section>' +
+    (todayWord ? (
+      '<section class="mc-panel today-panel">' +
+        '<div class="panel-head" style="justify-content:center">🌟 오늘의 단어</div>' +
+        '<div class="today-word">' + esc(todayWord.word) + '</div>' +
+        '<div class="today-mean">' + esc(todayWord.meaning) + '</div>' +
+        (todayWord.synonyms.length ? '<div class="syn-line">🔁 비슷한 단어: ' + todayWord.synonyms.map(esc).join(' · ') + '</div>' : '') +
+        ttsBtn(todayWord.word) +
+      '</section>'
+    ) : '') +
+    '<section class="mc-panel">' +
+      '<div class="panel-head">📖 내 단어장 <span class="muted">(' + words.length + '개)</span>' +
+        '<button type="button" class="link-btn" data-act="home-words">전체 보기 →</button></div>' +
+      (words.length
+        ? '<ul class="mini-list">' + preview.map(function (w) {
+            return '<li><b>' + esc(w.word) + '</b><span>' + esc(w.meaning) + '</span>' +
+              ((w.wrongCount > 0 && !w.mastered) ? '<em class="flag">🧨 ' + w.wrongCount + '</em>' : '') + '</li>';
+          }).join('') + '</ul>'
+        : '<p class="muted">아직 단어가 없어요. [단어 추가]로 채워 보세요!</p>') +
+    '</section>';
+}
+
+/* =====================================================
+   화면: 단어장
+   ===================================================== */
+function viewWords() {
+  const books = bookList();
+  const filter = S.wordFilter;
+  const list = filter === 'ALL' ? words : words.filter(function (w) { return w.book === filter; });
+  const chips = ['<button type="button" class="chip ' + (filter === 'ALL' ? 'on' : '') + '" data-act="set-word-filter" data-book="ALL">전체 (' + words.length + ')</button>']
+    .concat(books.map(function (b) {
+      const n = words.filter(function (w) { return w.book === b; }).length;
+      return '<button type="button" class="chip ' + (filter === b ? 'on' : '') + '" data-act="set-word-filter" data-book="' + esc(b) + '">' + esc(b) + ' (' + n + ')</button>';
+    })).join('');
+  const cards = list.map(viewWordCard).join('');
+  return '' +
+    '<div class="screen-head"><h2>📖 내 단어장</h2><span class="muted">' + list.length + '개</span>' +
+      '<button type="button" class="mc-btn green" data-act="open-import">📸 단어 추가</button></div>' +
+    '<div class="chip-row">' + chips + '</div>' +
+    (list.length
+      ? '<div class="word-grid">' + cards + '</div>'
+      : '<section class="mc-panel empty-box"><p class="muted">이 단어장에는 아직 단어가 없어요.</p></section>');
+}
+
+function viewWordCard(w) {
+  const inBox = w.wrongCount > 0 && !w.mastered;
+  const pending = S.pendingDelete === w.id;
+  return '' +
+    '<article class="word-card mc-panel">' +
+      '<div class="wc-top">' +
+        '<div class="wc-word">' + esc(w.word) + '</div>' +
+        '<span class="wc-badges">' +
+          (w.unit ? '<span class="tag unit">📘 ' + esc(w.unit) + '</span>' : '') +
+          (inBox ? '<span class="creeper-flag">🧨 ' + w.wrongCount + '번 틀림</span>' : (w.mastered ? '<span class="tag done">✅ 복습 완료</span>' : '')) +
+        '</span>' +
+      '</div>' +
+      '<div class="wc-mean">' + esc(w.meaning) + '</div>' +
+      (w.engMeaning ? '<div class="w-eng">영어로: ' + esc(w.engMeaning) + '</div>' : '') +
+      (w.example ? '<div class="w-ex">📝 ' + esc(w.example) + '</div>' : '') +
+      (w.exampleKo ? '<div class="w-ex w-ex-ko">↳ ' + esc(w.exampleKo) + '</div>' : '') +
+      (w.synonyms.length ? '<div class="wc-syn">🔁 비슷한 단어: ' + w.synonyms.map(esc).join(' · ') + '</div>' : '') +
+      '<div class="wc-foot">' +
+        '<span class="tag book">📚 ' + esc(w.book) + '</span>' +
+        srsTag(w) +
+        (w.correctCount ? '<span class="tag ok">⭕ ' + w.correctCount + '번 맞힘</span>' : '') +
+        '<span class="wc-actions">' +
+          ttsIconBtn(w.word) +
+          '<button type="button" class="mini-btn" data-act="open-edit" data-id="' + esc(w.id) + '" aria-label="단어 수정">✏️</button>' +
+          (pending
+            ? '<button type="button" class="mini-btn red" data-act="do-delete" data-id="' + esc(w.id) + '">정말 삭제?</button>' +
+              '<button type="button" class="mini-btn" data-act="cancel-delete">취소</button>'
+            : '<button type="button" class="mini-btn" data-act="ask-delete" data-id="' + esc(w.id) + '" aria-label="이 단어 삭제">🗑</button>') +
+        '</span>' +
+      '</div>' +
+    '</article>';
+}
+
+/* =====================================================
+   화면: 깜빡이
+   ===================================================== */
+let autoTimer = null;
+function clearAutoReveal() {
+  if (autoTimer) { clearTimeout(autoTimer); autoTimer = null; }
+}
+function scheduleAutoReveal() {
+  clearAutoReveal();
+  const b = S.blink;
+  if (!b || b.phase !== 'question') return;
+  if (!settings.autoReveal) return;
+  const wait = Math.max(1, Number(settings.autoSec) || 5) * 1000;
+  autoTimer = setTimeout(function () {
+    autoTimer = null;
+    const bb = S.blink;
+    if (!bb || bb.phase !== 'question') return;
+    stopListening();
+    bb.phase = 'revealed';
+    bb.unmatched = false;
+    render();
+  }, wait);
+}
+
+function startBlinkWithIds(ids, range, label) {
+  const list = ids.map(findWord).filter(Boolean);
+  if (!list.length) { toast('복습할 단어가 없어요'); return; }
+  if (settings.shuffle) shuffleInPlace(list);
+  S.blink = {
+    range: range || 'ALL', label: label || rangeLabel(range || 'ALL'),
+    queue: list.map(function (w) { return w.id; }),
+    idx: 0, phase: 'question', judgedOk: null, unmatched: false,
+    results: [], correctCount: 0, wrongCount: 0,
+    xpGained: 0, emGained: 0, diGained: 0,
+    listening: false, heard: '', rec: null, lastReward: null
+  };
+  S.screen = 'blink';
+  render();
+  scheduleAutoReveal();
+}
+function startBlink(range) {
+  const list = wordsInRange(range);
+  if (!list.length) { toast('이 범위에는 단어가 없어요. 단어장에 단어를 먼저 넣어 주세요!'); return; }
+  startBlinkWithIds(list.map(function (w) { return w.id; }), range, rangeLabel(range));
+}
+
+function viewBlinkSetup() {
+  return '' +
+    '<div class="screen-head"><h2>⚡ 깜빡이로 외우기</h2></div>' +
+    '<section class="mc-panel setup-panel">' +
+      '<p class="lead">영어 단어를 보고 <b>뜻을 입으로 말한 뒤</b> 확인해요!<br>' +
+        (SR_SUPPORTED
+          ? '🎤 <span class="hl">말로 대답하기</span>를 누르고 말하면 자동으로 채점돼요.'
+          : '👀 <span class="hl">뜻 확인하기</span>를 누르면 뜻과 <b>비슷한 단어</b>를 보여줘요.') +
+      '</p>' +
+      '<div class="field-lbl">📚 어떤 단어로 외울까요?</div>' +
+      '<div class="chip-row">' + rangeChips(S.blinkRange, 'blink-range') + '</div>' +
+      '<div class="field-lbl">⏱ 자동으로 뜻 보여주기</div>' +
+      '<div class="row-wrap">' +
+        '<button type="button" class="toggle ' + (settings.autoReveal ? 'on' : '') + '" data-act="blink-toggle-auto" role="switch" aria-checked="' + (settings.autoReveal ? 'true' : 'false') + '">' + (settings.autoReveal ? '🟢 자동 켜짐' : '⚪ 자동 꺼짐') + '</button>' +
+        '<select id="blinkSpeed" class="mc-select" aria-label="자동 속도">' +
+          [3, 5, 8].map(function (s) { return '<option value="' + s + '" ' + (Number(settings.autoSec) === s ? 'selected' : '') + '>' + s + '초 뒤에 뜻 보기</option>'; }).join('') +
+        '</select>' +
+        '<button type="button" class="toggle ' + (settings.shuffle ? 'on' : '') + '" data-act="blink-toggle-shuffle">🔀 순서 섞기 ' + (settings.shuffle ? '켜짐' : '꺼짐') + '</button>' +
+      '</div>' +
+      '<button type="button" class="mc-btn green big" data-act="blink-start" data-range="' + esc(S.blinkRange) + '">깜빡이 시작 ▶</button>' +
+    '</section>';
+}
+
+function viewBlink() {
+  if (!S.blink) return viewBlinkSetup();
+  const b = S.blink;
+  if (b.phase === 'done') return viewBlinkDone();
+  const w = findWord(b.queue[b.idx]);
+  if (!w) { S.blink = null; return viewBlinkSetup(); }
+  const total = b.queue.length;
+  const inBox = w.wrongCount > 0 && !w.mastered;
+  let body = '';
+  if (b.phase === 'question') {
+    body = '' +
+      '<div class="blink-word">' + esc(w.word) + '</div>' +
+      '<div class="blink-hint">뜻을 입으로 말해 보세요! 🗣️</div>' +
+      ttsBtn(w.word) +
+      '<div class="blink-actions">' +
+        ((IS_WEB && SR_SUPPORTED)
+          ? '<button type="button" class="mc-btn blue big" data-act="blink-mic" id="micBtn">' + (b.listening ? '⏹ 듣고 있어요... (누르면 멈춤)' : '🎤 말로 대답하기') + '</button>'
+          : '') +
+        '<button type="button" class="mc-btn gold big" data-act="blink-reveal">👀 뜻 확인하기</button>' +
+      '</div>' +
+      (b.listening ? '<div class="listen-box"><span class="dot"></span> 듣는 중… <b id="heardText">' + esc(b.heard || '') + '</b></div>' : '') +
+      (settings.autoReveal ? '<div class="auto-note">⏱ ' + Number(settings.autoSec) + '초 뒤에 뜻을 자동으로 보여줘요</div>' : '');
+  } else if (b.phase === 'revealed') {
+    body = '' +
+      '<div class="blink-word small">' + esc(w.word) + '</div>' +
+      '<div class="blink-mean">' + esc(w.meaning) + '</div>' +
+      wordExtraHTML(w) +
+      synBlock(w) +
+      ttsBtn(w.word) +
+      (b.unmatched && b.heard ? '<div class="heard-note">들린 말: “' + esc(b.heard) + '” · 정답이었나요?</div>' : '') +
+      '<div class="blink-actions">' +
+        (b.unmatched
+          ? '<button type="button" class="mc-btn green big" data-act="blink-judge" data-ok="1">⭕ 정답이었어요!</button>' +
+            '<button type="button" class="mc-btn red big" data-act="blink-judge" data-ok="0">❌ 틀렸어요</button>'
+          : '<button type="button" class="mc-btn green big" data-act="blink-judge" data-ok="1">⭕ 맞았어요!</button>' +
+            '<button type="button" class="mc-btn red big" data-act="blink-judge" data-ok="0">❌ 틀렸어요</button>') +
+      '</div>';
+  } else {
+    const rw = b.lastReward || { xp: 0, em: 0, di: 0 };
+    body = '' +
+      '<div class="blink-word small">' + esc(w.word) + '</div>' +
+      '<div class="blink-mean">' + esc(w.meaning) + '</div>' +
+      wordExtraHTML(w) +
+      synBlock(w) +
+      (b.judgedOk
+        ? '<div class="result-banner ok">🎉 정답입니다!<span class="reward">+' + rw.xp + ' XP · +' + rw.em + ' 에메랄드' + (rw.di ? ' · +' + rw.di + ' 다이아몬드' : '') + '</span>' +
+          (b.recognized ? '<span class="reward">🎤 “' + esc(b.recognized) + '” 라고 말했어요!</span>' : '') + '</div>'
+        : '<div class="result-banner bad">❌ 아쉬워요! 다음엔 꼭 맞힐 수 있어요.<div class="sub">🧨 자주 틀리는 단어장에 넣었어요 (' + w.wrongCount + '번 틀림)</div></div>') +
+      '<div class="blink-actions">' +
+        '<button type="button" class="mc-btn green big" data-act="blink-next">' + (b.idx + 1 >= total ? '결과 보기 🏁' : '다음 카드 ➡') + '</button>' +
+      '</div>';
+  }
+  return '' +
+    '<div class="session-top">' +
+      '<div class="progress-line"><span>' + esc(b.label || '') + '</span><span>' + (b.idx + 1) + ' / ' + total + '</span></div>' +
+      '<button type="button" class="link-btn" data-act="blink-quit">그만하기</button>' +
+    '</div>' +
+    '<div class="pbar"><div class="pbar-fill" style="width:' + Math.round((b.idx / total) * 100) + '%"></div></div>' +
+    '<section class="blink-card mc-panel ' + (inBox ? 'in-box' : '') + '">' +
+      (inBox ? '<div class="box-flag">🧨 크리퍼 상자 단어 · ' + w.wrongCount + '번 틀림</div>' : '') +
+      body +
+    '</section>';
+}
+
+function viewBlinkDone() {
+  const b = S.blink;
+  const total = b.queue.length;
+  const wrong = b.results.filter(function (r) { return !r.ok; }).map(function (r) { return findWord(r.id); }).filter(Boolean);
+  return '' +
+    '<section class="mc-panel done-panel">' +
+      '<div class="done-emoji" aria-hidden="true">⛏️</div>' +
+      '<h2>깜빡이 완료!</h2>' +
+      '<div class="score-big">' + b.correctCount + ' / ' + total + '</div>' +
+      '<div class="muted">맞힌 단어 ' + b.correctCount + '개 · 틀린 단어 ' + b.wrongCount + '개</div>' +
+      '<div class="reward-line">+' + b.xpGained + ' XP · +' + b.emGained + ' 에메랄드' + (b.diGained ? ' · +' + b.diGained + ' 다이아몬드' : '') + '</div>' +
+      (wrong.length
+        ? '<div class="wrong-list"><b>틀린 단어 → 자주 틀리는 단어장</b>' + wrong.map(function (w) {
+            return '<span class="wrong-chip">🧨 ' + esc(w.word) + ' (' + esc(w.meaning) + ')</span>';
+          }).join('') + '</div>'
+        : '<div class="perfect">완벽해요! 하나도 안 틀렸어요! 💎</div>') +
+      '<div class="done-actions">' +
+        (wrong.length ? '<button type="button" class="mc-btn red" data-act="blink-retry-wrong">🧨 틀린 단어 다시 외우기</button>' : '') +
+        '<button type="button" class="mc-btn green" data-act="blink-start" data-range="' + esc(b.range) + '">한 번 더! ⚡</button>' +
+        '<button type="button" class="mc-btn" data-act="go" data-screen="home">🏠 홈으로</button>' +
+      '</div>' +
+    '</section>';
+}
+
+/* ---- 깜빡이 동작 ---- */
+function blinkReveal() {
+  const b = S.blink;
+  if (!b || b.phase !== 'question') return;
+  clearAutoReveal();
+  stopListening();
+  b.phase = 'revealed';
+  b.unmatched = false;
+  render();
+}
+function blinkJudge(ok) {
+  const b = S.blink;
+  if (!b || b.phase !== 'revealed') return;
+  clearAutoReveal();
+  stopListening();
+  const w = findWord(b.queue[b.idx]);
+  if (!w) return;
+  const wasInBox = w.wrongCount > 0 && !w.mastered;
+  stats.totalAnswered++;
+  if (ok) {
+    stats.totalCorrect++;
+    b.correctCount++;
+    w.correctCount++;
+    let xp = 5, em = 1, di = 0;
+    if (wasInBox) { w.mastered = true; xp = 10; di = 1; }
+    b.xpGained += xp; b.emGained += em; b.diGained += di;
+    b.lastReward = { xp: xp, em: em, di: di };
+    persistWord(w);
+    grantReward(xp, em, di);
+    b.results.push({ id: w.id, ok: true });
+    if (wasInBox) {
+      const gotChar = unlockRandomChar('크리퍼 상자 졸업!');
+      if (!gotChar) toast('🎉 크리퍼 상자 졸업! ' + w.word, 'gold');
+    }
+  } else {
+    b.wrongCount++;
+    w.wrongCount++;
+    w.mastered = false;
+    persistWord(w);
+    b.lastReward = { xp: 0, em: 0, di: 0 };
+    b.results.push({ id: w.id, ok: false });
+  }
+  srsMark(w.id, ok);
+  dailyAdd('words', 1);
+  noteAnswerStreak(ok);
+  b.phase = 'feedback';
+  b.judgedOk = !!ok;
+  render();
+}
+function blinkNext() {
+  const b = S.blink;
+  if (!b) return;
+  clearAutoReveal();
+  stopListening();
+  b.idx++;
+  b.judgedOk = null;
+  b.unmatched = false;
+  b.heard = '';
+  b.recognized = '';
+  if (b.idx >= b.queue.length) { b.phase = 'done'; render(); return; }
+  b.phase = 'question';
+  render();
+  scheduleAutoReveal();
+}
+
+/* ---- 음성 인식 (웹용) ---- */
+function normKo(s) { return String(s || '').toLowerCase().replace(/[\s.,!?~"'`·…\-_]/g, ''); }
+function levSim(a, b) {
+  if (a === b) return 1;
+  const m = a.length, n = b.length;
+  if (!m || !n) return 0;
+  const dp = [];
+  for (let i = 0; i <= m; i++) { dp.push(new Array(n + 1).fill(0)); dp[i][0] = i; }
+  for (let j = 0; j <= n; j++) dp[0][j] = j;
+  for (let i = 1; i <= m; i++) {
+    for (let j = 1; j <= n; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+  }
+  return 1 - dp[m][n] / Math.max(m, n);
+}
+function spokenMatches(transcript, w) {
+  const t = normKo(transcript);
+  if (!t) return false;
+  const keys = [w.meaning].concat(w.synonyms || []).map(normKo).filter(Boolean);
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    if (t === k) return true;
+    if (k.length >= 1 && t.indexOf(k) >= 0) return true;
+    if (t.length >= 2 && k.indexOf(t) >= 0) return true;
+    if (Math.max(t.length, k.length) >= 2 && levSim(t, k) >= 0.6) return true;
+  }
+  return false;
+}
+function stopListening() {
+  const b = S.blink;
+  if (b && b.rec) {
+    try { b.rec.onresult = null; b.rec.onerror = null; b.rec.onend = null; } catch (e) {}
+    try { if (typeof b.rec.abort === 'function') b.rec.abort(); else if (typeof b.rec.stop === 'function') b.rec.stop(); } catch (e) {}
+  }
+  if (b) { b.rec = null; b.listening = false; }
+}
+function finishSpeech(finals) {
+  const b = S.blink;
+  if (!b) return;
+  b.listening = false; b.rec = null;
+  clearAutoReveal();
+  const w = findWord(b.queue[b.idx]);
+  if (!w) return;
+  const alts = [];
+  (finals || []).forEach(function (grp) { (grp || []).forEach(function (a) { if (a) alts.push(a); }); });
+  const heard = alts[0] || '';
+  b.heard = heard;
+  let hit = null;
+  for (let i = 0; i < alts.length; i++) { if (spokenMatches(alts[i], w)) { hit = alts[i]; break; } }
+  if (hit) {
+    b.phase = 'revealed';
+    b.unmatched = false;
+    b.recognized = hit;
+    blinkJudge(true);
+  } else {
+    b.phase = 'revealed';
+    b.unmatched = true;
+    b.recognized = '';
+    render();
+  }
+}
+function toggleMic() {
+  const b = S.blink;
+  if (!b || b.phase !== 'question') return;
+  if (b.listening) {
+    stopListening();
+    render();
+    return;
+  }
+  if (!SR_SUPPORTED) { toast('이 브라우저는 음성 인식을 지원하지 않아요. 👀 뜻 확인하기를 눌러 주세요'); return; }
+  try {
+    clearAutoReveal();
+    const rec = new SR();
+    rec.lang = 'ko-KR';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 5;
+    b.rec = rec;
+    b.listening = true;
+    b.heard = '';
+    render();
+    rec.onresult = function (ev) {
+      const bb = S.blink;
+      if (!bb) return;
+      let interim = '';
+      const finals = [];
+      try {
+        for (let i = ev.resultIndex; i < ev.results.length; i++) {
+          const r = ev.results[i];
+          if (r.isFinal) {
+            const alts = [];
+            for (let j = 0; j < r.length; j++) alts.push(r[j].transcript || '');
+            finals.push(alts);
+          } else {
+            interim += r[0].transcript || '';
+          }
+        }
+      } catch (e) { /* ignore */ }
+      if (finals.length) {
+        bb.heard = finals[0][0] || bb.heard;
+        try { if (typeof rec.stop === 'function') rec.stop(); } catch (e) {}
+        finishSpeech(finals);
+        return;
+      }
+      bb.heard = interim;
+      const ht = document.getElementById('heardText');
+      if (ht) ht.textContent = interim;
+    };
+    rec.onerror = function (ev) {
+      const bb = S.blink;
+      if (!bb) return;
+      bb.listening = false; bb.rec = null;
+      const err = ev && ev.error;
+      if (err === 'not-allowed' || err === 'service-not-allowed') toast('마이크 권한을 허락해 주세요! 🎤');
+      else if (err === 'no-speech') toast('잘 듣지 못했어요. 다시 말해 봐요!');
+      else if (err !== 'aborted') toast('목소리를 알아듣지 못했어요. 한 번 더!');
+      render();
+    };
+    rec.onend = function () {
+      const bb = S.blink;
+      if (!bb) return;
+      if (bb.listening) { bb.listening = false; bb.rec = null; render(); }
+    };
+    rec.start();
+  } catch (e) {
+    b.listening = false; b.rec = null;
+    toast('마이크를 켤 수 없어요');
+    render();
+  }
+}
+
+/* =====================================================
+   화면: 단어 시험 (스펠링 · 4지선다 · 예문 빈칸 · 받아쓰기)
+   ===================================================== */
+const EXAM_MODES = [
+  { k: 'spell', label: '✏️ 스펠링 쓰기', desc: '한글 뜻을 보고 영어 스펠링을 직접 써요. (맞히면 10 XP)' },
+  { k: 'choice', label: '🎯 4지선다 고르기', desc: '뜻을 보고 4개 중 맞는 단어를 골라요. 가볍게 워밍업! (맞히면 5 XP)' },
+  { k: 'cloze', label: '📝 예문 빈칸', desc: '짧은 예문의 빈칸에 들어갈 영어 단어를 써요.' },
+  { k: 'dictation', label: '🎧 받아쓰기', desc: '발음을 듣고 스펠링을 받아써요. (소리가 안 나오면 뜻 + 첫 글자 힌트로!)' }
+];
+function examModeInfo(mode) {
+  for (let i = 0; i < EXAM_MODES.length; i++) if (EXAM_MODES[i].k === mode) return EXAM_MODES[i];
+  return EXAM_MODES[0];
+}
+
+function examChoicesFor(w) {
+  const same = [], other = [];
+  for (let i = 0; i < words.length; i++) {
+    const o = words[i];
+    if (!o || o.id === w.id || String(o.word).toLowerCase() === String(w.word).toLowerCase()) continue;
+    if (o.book === w.book) same.push(o); else other.push(o);
+  }
+  shuffleInPlace(same); shuffleInPlace(other);
+  const pool = same.concat(other);
+  const out = [w];
+  for (let i = 0; i < pool.length && out.length < 4; i++) out.push(pool[i]);
+  shuffleInPlace(out);
+  return out.map(function (x) { return x.id; });
+}
+
+function prepareExamQuestion() {
+  const e = S.exam;
+  if (!e) return;
+  const w = findWord(e.queue[e.idx]);
+  e.choices = null;
+  e.showDictMean = false;
+  e.hintLevel = 0;
+  e.result = null;
+  e.inputValue = '';
+  if (e.mode === 'choice' && w) e.choices = examChoicesFor(w);
+  /* 소리를 낼 수 없는 기기: 받아쓰기는 뜻 + 첫 글자 힌트를 자동으로 보여 준다 */
+  if (e.mode === 'dictation' && w && !ttsAvailable()) e.hintLevel = 1;
+}
+
+function beginExam(list, range, label, mode) {
+  if (!list.length) { toast('시험 볼 단어가 없어요'); return; }
+  const m = mode || S.examMode || 'spell';
+  S.exam = {
+    range: range || 'ALL', label: label || rangeLabel(range || 'ALL'), mode: m,
+    queue: list.map(function (w) { return w.id; }),
+    idx: 0, phase: 'question', result: null,
+    correct: 0, wrongIds: [], xpGained: 0, emGained: 0, diGained: 0,
+    inputValue: '', hintLevel: 0, hintsUsed: 0, choices: null, showDictMean: false
+  };
+  prepareExamQuestion();
+  S.screen = 'exam';
+  render();
+  if (m === 'dictation' && ttsAvailable()) examSpeak();
+}
+function startExam(range, count) {
+  let list = wordsInRange(range);
+  if (!list.length) { toast('이 범위에는 단어가 없어요. 단어장에 단어를 먼저 넣어 주세요!'); return; }
+  shuffleInPlace(list);
+  const mode = S.examMode || 'spell';
+  let label = rangeLabel(range);
+  if (count && count !== 'all') {
+    list = list.slice(0, Math.min(Number(count) || list.length, list.length));
+    label += ' · ' + list.length + '문제';
+  } else {
+    label += ' · ' + list.length + '문제';
+  }
+  label += ' · ' + examModeInfo(mode).label;
+  beginExam(list, range, label, mode);
+}
+function examSpeak() {
+  const e = S.exam;
+  if (!e) return;
+  if (!ttsAvailable()) { toast('이 기기에서는 소리를 낼 수 없어요. 뜻과 첫 글자로 풀어 봐요'); return; }
+  const w = findWord(e.queue[e.idx]);
+  if (w) speakWord(w.word);
+}
+
+/* ---- 모르는 단어 힌트 (첫 글자 → 두 글자) ---- */
+function hintMaxFor(word) {
+  const n = String(word || '').replace(/[^A-Za-z]/g, '').length;
+  if (n <= 2) return 1;
+  return 2;
+}
+function hintMaskHTML(word, level) {
+  const s = String(word || '');
+  let html = '';
+  for (let i = 0; i < s.length; i++) {
+    const ch = s.charAt(i);
+    if (ch === ' ' || ch === '-' || ch === "'" || ch === '’') {
+      html += '<span class="hw gap">' + esc(ch === ' ' ? '·' : ch) + '</span>';
+      continue;
+    }
+    const shown = i < level;
+    html += '<span class="hw' + (shown ? ' on' : '') + '">' + (shown ? esc(ch) : '_') + '</span>';
+  }
+  return '<div class="hint-word" aria-label="힌트">' + html + '</div>';
+}
+function examHint() {
+  const e = S.exam;
+  if (!e || e.phase !== 'question' || e.mode === 'choice') return;
+  const w = findWord(e.queue[e.idx]);
+  if (!w) return;
+  const max = hintMaxFor(w.word);
+  if ((e.hintLevel || 0) >= max) { toast('힌트는 여기까지! 이제 스스로 써 보세요 ✍️'); return; }
+  e.hintLevel = (e.hintLevel || 0) + 1;
+  e.hintsUsed = (e.hintsUsed || 0) + 1;
+  render();
+}
+
+function examHintRow(w, e) {
+  const lvl = e.hintLevel || 0;
+  const hmax = hintMaxFor(w.word);
+  const hintLabel = lvl === 0 ? '💡 힌트 (첫 글자)' : (lvl < hmax ? '💡 힌트 더 보기 (2글자)' : '💡 힌트 다 봤어요');
+  return '' +
+    '<div class="hint-block">' +
+      '<div class="hint-row">' +
+        '<button type="button" class="mini-btn hint-btn" data-act="exam-hint" ' + (lvl >= hmax ? 'disabled' : '') + '>' + hintLabel + '</button>' +
+        '<span class="hint-note">' + (lvl > 0 ? '힌트를 써도 정답! XP만 조금 적어요' : '모르는 단어는 첫 글자만 살짝 볼 수 있어요') + '</span>' +
+      '</div>' +
+    '</div>';
+}
+function examInputHTML(e) {
+  return '<input id="examInput" class="exam-input" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="영어 단어 입력" placeholder="영어로 쓰세요" value="' + esc(e.inputValue || '') + '">';
+}
+function examActionsHTML() {
+  return '' +
+    '<div class="exam-actions">' +
+      '<button type="button" class="mc-btn green big" data-act="exam-submit">제출 ✅</button>' +
+      '<button type="button" class="mc-btn" data-act="exam-skip">모르겠어요 👀</button>' +
+    '</div>';
+}
+
+function viewExamSpell(w, e) {
+  const lvl = e.hintLevel || 0;
+  return '' +
+    '<section class="exam-card mc-panel">' +
+      '<div class="exam-q-label">이 뜻의 영어 단어는?</div>' +
+      '<div class="exam-mean">' + esc(w.meaning) + '</div>' +
+      (lvl > 0 ? hintMaskHTML(w.word, lvl) : '') +
+      examInputHTML(e) +
+      examHintRow(w, e) +
+      examActionsHTML() +
+    '</section>';
+}
+function viewExamCloze(w, e) {
+  const lvl = e.hintLevel || 0;
+  const cp = clozeParts(w);
+  return '' +
+    '<section class="exam-card mc-panel cloze-card">' +
+      '<div class="exam-q-label">📝 빈칸에 알맞은 영어 단어는?</div>' +
+      '<div class="cloze-sent">' + esc(cp.before) + '<span class="cloze-blank">____</span>' + esc(cp.after) + '</div>' +
+      '<div class="exam-mean small">' + esc(w.meaning) + '</div>' +
+      (lvl > 0 ? hintMaskHTML(w.word, lvl) : '') +
+      examInputHTML(e) +
+      examHintRow(w, e) +
+      examActionsHTML() +
+    '</section>';
+}
+function viewExamDict(w, e) {
+  const canTts = ttsAvailable();
+  const lvl = e.hintLevel || 0;
+  const showMean = !canTts || !!e.showDictMean;
+  return '' +
+    '<section class="exam-card mc-panel dict-card">' +
+      '<div class="exam-q-label">🎧 발음을 듣고 받아쓰기</div>' +
+      (canTts
+        ? '<button type="button" class="mc-btn blue big" data-act="exam-speak">🔊 발음 듣기</button>'
+        : '<div class="box-note">이 기기에서는 발음 소리를 낼 수 없어요. 대신 <b>뜻과 첫 글자 힌트</b>를 보고 받아쓰기를 해요. 소리가 나는 웹용에서도 할 수 있어요!</div>') +
+      (showMean ? '<div class="exam-mean small">' + esc(w.meaning) + '</div>' : '') +
+      (canTts ? '<button type="button" class="mini-btn" data-act="exam-show-mean">' + (e.showDictMean ? '🙈 뜻 숨기기' : '👀 뜻 보기') + '</button>' : '') +
+      (lvl > 0 ? hintMaskHTML(w.word, lvl) : '') +
+      examInputHTML(e) +
+      examHintRow(w, e) +
+      examActionsHTML() +
+    '</section>';
+}
+function viewExamChoice(w, e) {
+  const ids = (e.choices && e.choices.length) ? e.choices : examChoicesFor(w);
+  return '' +
+    '<section class="exam-card mc-panel choice-card">' +
+      '<div class="exam-q-label">🎯 알맞은 영어 단어를 골라 보세요</div>' +
+      '<div class="exam-mean">' + esc(w.meaning) + '</div>' +
+      '<div class="choice-grid">' + ids.map(function (id) {
+        const o = findWord(id);
+        const t = o ? o.word : id;
+        return '<button type="button" class="choice-opt" data-act="exam-choose" data-id="' + esc(id) + '">' + esc(t) + '</button>';
+      }).join('') + '</div>' +
+      '<div class="exam-actions">' +
+        '<button type="button" class="mc-btn" data-act="exam-skip">모르겠어요 👀</button>' +
+      '</div>' +
+    '</section>';
+}
+
+function viewExam() {
+  if (!S.exam) return viewExamSetup();
+  const e = S.exam;
+  if (e.phase === 'done') return viewExamDone();
+  const w = findWord(e.queue[e.idx]);
+  if (!w) { S.exam = null; return viewExamSetup(); }
+  const total = e.queue.length;
+  const top = '' +
+    '<div class="session-top">' +
+      '<div class="progress-line"><span>' + esc(e.label || '') + '</span><span>' + (e.idx + 1) + ' / ' + total + '</span></div>' +
+      '<button type="button" class="link-btn" data-act="exam-quit">그만하기</button>' +
+    '</div>' +
+    '<div class="pbar"><div class="pbar-fill" style="width:' + Math.round((e.idx / total) * 100) + '%"></div></div>';
+  if (e.phase === 'question') {
+    if (e.mode === 'choice') return top + viewExamChoice(w, e);
+    if (e.mode === 'cloze') return top + viewExamCloze(w, e);
+    if (e.mode === 'dictation') return top + viewExamDict(w, e);
+    return top + viewExamSpell(w, e);
+  }
+  const r = e.result || { raw: '', ok: false, skipped: false, caseDiff: false, xp: 0, em: 0, hint: 0 };
+  const isChoice = e.mode === 'choice';
+  return top +
+    '<section class="exam-card mc-panel ' + (r.ok ? 'ok-panel' : 'bad-panel') + '">' +
+      (r.ok
+        ? '<div class="result-banner ok">⭕ 정답입니다!</div>' +
+          '<div class="exam-answer">' + esc(w.word) + '</div>' +
+          (r.caseDiff ? '<div class="case-note">✍️ 대문자로 <b>' + esc(r.raw.trim()) + '</b>라고 썼어도 정답! 대소문자는 상관없어요. 👏</div>' : '') +
+          (r.hint ? '<div class="case-note">💡 힌트 ' + r.hint + '글자를 보고 맞혔어요. 정답이에요! (XP가 조금 적어요)</div>' : '')
+        : '<div class="result-banner bad">❌ 아쉬워요!</div>' +
+          '<div class="exam-answer">정답: <b>' + esc(w.word) + '</b></div>' +
+          (r.skipped ? '<div class="muted">모르겠다고 넘어갔어요</div>' : '<div class="muted">' + (isChoice ? '내가 고른 답: ' : '내가 쓴 답: ') + esc((r.raw || '').trim() || '(빈칸)') + '</div>') +
+          '<div class="box-note">🧨 자주 틀리는 단어장에 넣었어요 (' + w.wrongCount + '번 틀림)</div>') +
+      '<div class="exam-mean small">' + esc(w.meaning) + '</div>' +
+      wordExtraHTML(w, e.mode === 'cloze') +
+      (e.mode === 'cloze' ? '<div class="cloze-sent">' + esc(clozeParts(w).before) + '<span class="cloze-blank">' + esc(w.word) + '</span>' + esc(clozeParts(w).after) + '</div>' : '') +
+      synBlock(w) +
+      (e.mode === 'dictation' ? ttsBtn(w.word) : '') +
+      (r.ok ? '<div class="reward-line">+' + r.xp + ' XP · +' + r.em + ' 에메랄드</div>' : '') +
+      '<div class="exam-actions">' +
+        '<button type="button" class="mc-btn green big" data-act="exam-next">' + (e.idx + 1 >= total ? '결과 보기 🏁' : '다음 문제 ➡') + '</button>' +
+      '</div>' +
+    '</section>';
+}
+
+function viewExamSetup() {
+  const counts = [{ k: 'all', label: '전체' }, { k: '10', label: '10문제' }, { k: '20', label: '20문제' }];
+  const mode = S.examMode || 'spell';
+  const md = examModeInfo(mode);
+  return '' +
+    '<div class="screen-head"><h2>✏️ 단어 시험</h2></div>' +
+    '<section class="mc-panel setup-panel">' +
+      '<p class="lead">한글 뜻이 나오면 <b>영어 스펠링</b>을 적어요.<br>' +
+        '<span class="hl">대소문자는 채크하지 않아요!</span> <code>APPLE</code> = <code>apple</code> ⭕</p>' +
+      '<p class="lead">모르는 단어는 <b>💡 힌트</b>로 첫 글자·앞 두 글자를 보고 풀어요. 힌트를 써도 정답이에요! (XP만 조금 적어요)</p>' +
+      '<div class="field-lbl">🎮 시험 방식</div>' +
+      '<div class="chip-row">' + EXAM_MODES.map(function (m) {
+        return '<button type="button" class="chip ' + (mode === m.k ? 'on' : '') + '" data-act="exam-mode" data-mode="' + m.k + '">' + m.label + '</button>';
+      }).join('') + '</div>' +
+      '<p class="note">' + esc(md.desc) +
+        ((mode === 'dictation' && !ttsAvailable()) ? '<br>⚠️ 이 기기에서는 발음 소리를 낼 수 없어요. 받아쓰기를 고르면 <b>뜻 + 첫 글자 힌트</b>로 풀 수 있어요.' : '') +
+      '</p>' +
+      '<div class="field-lbl">📚 시험 범위</div>' +
+      '<div class="chip-row">' + rangeChips(S.examRange, 'exam-range') + '</div>' +
+      '<div class="field-lbl">🔢 문제 수</div>' +
+      '<div class="chip-row">' + counts.map(function (c) {
+        return '<button type="button" class="chip ' + (S.examCount === c.k ? 'on' : '') + '" data-act="exam-count" data-count="' + c.k + '">' + c.label + '</button>';
+      }).join('') + '</div>' +
+      '<button type="button" class="mc-btn green big" data-act="exam-start">시험 시작 ▶</button>' +
+    '</section>';
+}
+
+function viewExamDone() {
+  const e = S.exam;
+  const total = e.queue.length;
+  const wrong = e.wrongIds.map(findWord).filter(Boolean);
+  return '' +
+    '<section class="mc-panel done-panel">' +
+      '<div class="done-emoji" aria-hidden="true">' + (e.wrongIds.length === 0 ? '🏆' : '⛏️') + '</div>' +
+      '<h2>시험 끝!</h2>' +
+      '<div class="score-big">' + e.correct + ' / ' + total + '</div>' +
+      '<div class="muted">' + (e.wrongIds.length === 0 ? '완벽해요! 모두 맞혔어요!' : '틀린 단어 ' + wrong.length + '개는 자주 틀리는 단어장에 들어갔어요.') + '</div>' +
+      '<div class="reward-line">+' + e.xpGained + ' XP · +' + e.emGained + ' 에메랄드' + (e.diGained ? ' · +' + e.diGained + ' 다이아몬드 💎' : '') + '</div>' +
+      (wrong.length
+        ? '<div class="wrong-list"><b>틀린 단어</b>' + wrong.map(function (w) {
+            return '<span class="wrong-chip">🧨 ' + esc(w.word) + ' (' + esc(w.meaning) + ')</span>';
+          }).join('') + '</div>'
+        : '<div class="perfect">💎 완벽해요! 다이아몬드를 얻었어요!</div>') +
+      '<div class="done-actions">' +
+        (wrong.length ? '<button type="button" class="mc-btn red" data-act="exam-retry-wrong">🧨 틀린 단어 다시 시험</button>' : '') +
+        '<button type="button" class="mc-btn green" data-act="exam-restart">새 시험 보기 ✏️</button>' +
+        '<button type="button" class="mc-btn" data-act="go" data-screen="home">🏠 홈으로</button>' +
+      '</div>' +
+    '</section>';
+}
+
+function settleExam(w, ok, xp, em, extra) {
+  const e = S.exam;
+  const wasInBox = w.wrongCount > 0 && !w.mastered;
+  stats.totalAnswered++;
+  if (ok) {
+    stats.totalCorrect++;
+    e.correct++;
+    w.correctCount++;
+    if (wasInBox) w.mastered = true;
+    e.xpGained += xp; e.emGained += em;
+    persistWord(w);
+    grantReward(xp, em, 0);
+    if (wasInBox) unlockRandomChar('크리퍼 상자 졸업!');
+  } else {
+    w.wrongCount++;
+    w.mastered = false;
+    persistWord(w);
+    if (e.wrongIds.indexOf(w.id) < 0) e.wrongIds.push(w.id);
+  }
+  srsMark(w.id, ok);
+  dailyAdd('words', 1);
+  noteAnswerStreak(ok);
+  e.result = Object.assign({ raw: '', ok: ok, skipped: false, caseDiff: false, xp: xp, em: em, hint: 0 }, extra || {});
+  e.phase = 'feedback';
+  render();
+}
+
+function submitExam(skip) {
+  const e = S.exam;
+  if (!e || e.phase !== 'question') return;
+  if (e.mode === 'choice') return;
+  const w = findWord(e.queue[e.idx]);
+  if (!w) return;
+  const inputEl = document.getElementById('examInput');
+  const raw = skip ? '' : (inputEl ? inputEl.value : (e.inputValue || ''));
+  /* 대소문자는 체크하지 않음 */
+  const ok = !skip && raw.trim().toLowerCase() === w.word.trim().toLowerCase();
+  const caseDiff = ok && raw.trim() !== w.word.trim();
+  const hintLvl = e.hintLevel || 0;
+  /* 힌트를 쓰면 XP만 조금 적고, 에메랄드는 그대로 */
+  const xp = hintLvl >= 2 ? 5 : (hintLvl === 1 ? 7 : 10);
+  settleExam(w, ok, ok ? xp : 0, ok ? 1 : 0, { raw: raw, skipped: !!skip, caseDiff: caseDiff, hint: hintLvl });
+}
+function chooseExam(wordId) {
+  const e = S.exam;
+  if (!e || e.phase !== 'question' || e.mode !== 'choice') return;
+  const w = findWord(e.queue[e.idx]);
+  if (!w) return;
+  const chosen = wordId ? findWord(wordId) : null;
+  const ok = !!chosen && chosen.word === w.word;
+  settleExam(w, ok, ok ? 5 : 0, ok ? 1 : 0, { raw: chosen ? chosen.word : '', skipped: !chosen, caseDiff: false, hint: 0 });
+}
+
+function examNext() {
+  const e = S.exam;
+  if (!e) return;
+  e.idx++;
+  if (e.idx >= e.queue.length) {
+    e.phase = 'done';
+    const total = e.queue.length;
+    dailyAdd('exam', 1);
+    if (e.wrongIds.length === 0 && total >= 3) {
+      e.diGained = 1;
+      grantReward(0, 0, 1);
+      setTimeout(function () { toast('💎 완벽해요! 다이아몬드 +1', 'gold'); }, 350);
+    }
+    if (total >= 3) {
+      const rate = e.correct / total;
+      if (rate >= 1 && !e.hintsUsed) unlockRandomChar('시험 만점!');
+      else if (rate >= 0.8) unlockRandomChar('시험 ' + Math.round(rate * 100) + '점 돌파!');
+    }
+    render();
+    return;
+  }
+  e.phase = 'question';
+  prepareExamQuestion();
+  render();
+  if (e.mode === 'dictation' && ttsAvailable()) examSpeak();
+}
+
+/* =====================================================
+   화면: 자주 틀리는 단어장 (크리퍼 상자)
+   ===================================================== */
+function viewBox() {
+  const box = wordsInRange('BOX').slice().sort(function (a, b) { return b.wrongCount - a.wrongCount || a.word.localeCompare(b.word); });
+  const mastered = words.filter(function (w) { return w.mastered && w.wrongCount > 0; });
+  return '' +
+    '<div class="screen-head"><h2>🧨 자주 틀리는 단어장</h2><span class="muted">' + box.length + '개</span></div>' +
+    '<section class="mc-panel box-intro">' +
+      '<div class="box-intro-row">' + ICON.creeper +
+        '<div><div class="box-intro-t">크리퍼 상자</div>' +
+        '<div class="muted">틀린 단어는 여기 자동으로 모여요. 맞히면 상자 밖으로 나갈 수 있어요!</div></div>' +
+      '</div>' +
+      '<div class="box-actions">' +
+        '<button type="button" class="mc-btn green" data-act="box-blink" ' + (box.length ? '' : 'disabled') + '>⚡ 깜빡이로 복습</button>' +
+        '<button type="button" class="mc-btn blue" data-act="box-exam" ' + (box.length ? '' : 'disabled') + '>✏️ 시험 보기</button>' +
+      '</div>' +
+    '</section>' +
+    (box.length
+      ? '<div class="word-grid">' + box.map(viewBoxCard).join('') + '</div>'
+      : '<section class="mc-panel empty-box"><div class="empty-emoji" aria-hidden="true">🧨</div>' +
+        '<p>상자가 텅 비었어요! 대단해요! 🎉</p>' +
+        '<p class="muted">틀린 단어가 생기면 여기에 자동으로 모여요.</p></section>') +
+    (mastered.length
+      ? '<section class="mc-panel mastered-panel">' +
+          '<button type="button" class="link-btn" data-act="box-toggle-mastered">' + (S.boxOpenMastered ? '▾' : '▸') + ' 복습 완료한 단어 (' + mastered.length + ')</button>' +
+          (S.boxOpenMastered
+            ? '<ul class="mastered-list">' + mastered.map(function (w) {
+                return '<li><b>' + esc(w.word) + '</b> <span>' + esc(w.meaning) + '</span> ' +
+                  '<span class="tag done">✅ ' + w.wrongCount + '번 틀림 극복</span> ' +
+                  '<button type="button" class="mini-btn" data-act="box-unmaster" data-id="' + esc(w.id) + '">🧨 다시 넣기</button></li>';
+              }).join('') + '</ul>'
+            : '') +
+        '</section>'
+      : '');
+}
+
+function viewBoxCard(w) {
+  return '' +
+    '<article class="word-card mc-panel box-card">' +
+      '<div class="wc-top">' +
+        '<div class="wc-word">' + esc(w.word) + '</div>' +
+        '<span class="wc-badges">' +
+          (w.unit ? '<span class="tag unit">📘 ' + esc(w.unit) + '</span>' : '') +
+          '<span class="creeper-flag">🧨 ' + w.wrongCount + '번 틀림</span>' +
+        '</span>' +
+      '</div>' +
+      '<div class="wc-mean">' + esc(w.meaning) + '</div>' +
+      (w.engMeaning ? '<div class="w-eng">영어로: ' + esc(w.engMeaning) + '</div>' : '') +
+      (w.example ? '<div class="w-ex">📝 ' + esc(w.example) + '</div>' : '') +
+      (w.exampleKo ? '<div class="w-ex w-ex-ko">↳ ' + esc(w.exampleKo) + '</div>' : '') +
+      (w.synonyms.length ? '<div class="wc-syn">🔁 비슷한 단어: ' + w.synonyms.map(esc).join(' · ') + '</div>' : '') +
+      '<div class="wc-foot">' +
+        '<span class="tag book">📚 ' + esc(w.book) + '</span>' +
+        '<span class="wc-actions">' +
+          ttsIconBtn(w.word) +
+          '<button type="button" class="mini-btn green" data-act="box-master" data-id="' + esc(w.id) + '">✅ 복습 완료</button>' +
+        '</span>' +
+      '</div>' +
+    '</article>';
+}
+
+/* =====================================================
+   화면: 미니게임 (카드 짝맞추기 · 블록 깨기)
+   ===================================================== */
+const MATCH_PAIRS_MAX = 6;
+const MATCH_TIME_LIMIT = 180; /* 3분 타임어택 */
+const BLOCK_FIELD_H = 240;
+const BLOCK_BOX_H = 58;
+const BLOCK_TARGET = 10;
+let matchTickId = null;
+let matchFlipTimer = null;
+let fallTickId = null;
+let blockNextTimer = null;
+
+function stopGameTimers() {
+  if (matchTickId) { clearInterval(matchTickId); matchTickId = null; }
+  if (matchFlipTimer) { clearTimeout(matchFlipTimer); matchFlipTimer = null; }
+  if (fallTickId) { clearInterval(fallTickId); fallTickId = null; }
+  if (blockNextTimer) { clearTimeout(blockNextTimer); blockNextTimer = null; }
+}
+function fmtTime(sec) {
+  const s = Math.max(0, Math.floor(sec));
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+
+function startMatchGame() {
+  if (words.length < 2) { toast('단어가 2개 이상 있어야 짝맞추기를 할 수 있어요'); return; }
+  stopGameTimers();
+  const pool = words.slice();
+  shuffleInPlace(pool);
+  const picked = pool.slice(0, Math.min(MATCH_PAIRS_MAX, pool.length));
+  const cards = [];
+  picked.forEach(function (w) {
+    cards.push({ wid: w.id, kind: 'word', text: w.word, matched: false, flipped: false });
+    cards.push({ wid: w.id, kind: 'mean', text: w.meaning, matched: false, flipped: false });
+  });
+  shuffleInPlace(cards);
+  S.block = null;
+  S.match = { cards: cards, picks: [], lock: false, moves: 0, pairs: picked.length, matchedPairs: 0, left: MATCH_TIME_LIMIT, total: MATCH_TIME_LIMIT, phase: 'playing', reward: null, isBest: false, elapsed: 0 };
+  S.screen = 'games';
+  render();
+  matchTickId = setInterval(function () {
+    const m = S.match;
+    if (!m || m.phase !== 'playing') return;
+    m.left--;
+    const el = document.getElementById('matchTimer');
+    if (el) el.textContent = '⏱ ' + fmtTime(Math.max(0, m.left));
+    if (m.left <= 0) {
+      clearInterval(matchTickId); matchTickId = null;
+      m.left = 0;
+      m.phase = 'timeup';
+      m.reward = { xp: 0, em: 0, di: 0 };
+      dailyAdd('game', 1);
+      render();
+    }
+  }, 1000);
+}
+function matchFlip(i) {
+  const m = S.match;
+  if (!m || m.phase !== 'playing' || m.lock) return;
+  const c = m.cards[i];
+  if (!c || c.matched || c.flipped) return;
+  c.flipped = true;
+  m.picks.push(i);
+  if (m.picks.length === 1) { render(); return; }
+  const a = m.cards[m.picks[0]], b = m.cards[m.picks[1]];
+  const ok = a.wid === b.wid && a.kind !== b.kind;
+  m.moves++;
+  m.lock = true;
+  render();
+  matchFlipTimer = setTimeout(function () {
+    matchFlipTimer = null;
+    const mm = S.match;
+    if (!mm || mm.phase !== 'playing') return;
+    if (ok) { a.matched = true; b.matched = true; mm.matchedPairs++; }
+    else { a.flipped = false; b.flipped = false; }
+    mm.picks = [];
+    mm.lock = false;
+    if (mm.matchedPairs >= mm.pairs) {
+      mm.phase = 'done';
+      if (matchTickId) { clearInterval(matchTickId); matchTickId = null; }
+      finishMatch(true);
+    }
+    render();
+  }, ok ? 380 : 720);
+}
+function finishMatch(cleared) {
+  const m = S.match;
+  if (!m) return;
+  dailyAdd('game', 1);
+  const elapsed = m.total - m.left;
+  m.elapsed = elapsed;
+  const prev = quests.bestMatch;
+  m.isBest = (prev == null || elapsed < prev);
+  if (cleared && m.isBest) quests.bestMatch = elapsed;
+  const xp = cleared ? 15 : 0, em = cleared ? 3 : 0, di = (cleared && m.isBest) ? 1 : 0;
+  m.reward = { xp: xp, em: em, di: di };
+  persistQuests();
+  if (cleared) grantReward(xp, em, di);
+}
+
+function startBlockGame() {
+  if (words.length < 3) { toast('단어가 3개 이상 있어야 블록 깨기를 할 수 있어요'); return; }
+  stopGameTimers();
+  S.match = null;
+  S.block = { hearts: 3, score: 0, target: BLOCK_TARGET, phase: 'playing', wordId: null, options: [], top: 0, fallMs: 7000, spawnedAt: 0, locked: false, lastWrong: -1, breaking: false, reward: null, isBest: false, cleared: false };
+  S.screen = 'games';
+  spawnBlock();
+  render();
+  fallTickId = setInterval(blockTick, 50);
+}
+function spawnBlock() {
+  const b = S.block;
+  if (!b) return;
+  const pool = words.filter(function (w) { return w.id !== b.wordId; });
+  const src = pool.length ? pool : words;
+  const w = src[Math.floor(Math.random() * src.length)];
+  const wm = String(w.meaning || '').trim();
+  const opts = [{ text: wm, ok: true }];
+  const others = [];
+  for (let i = 0; i < words.length; i++) {
+    const om = String(words[i].meaning || '').trim();
+    if (words[i].id === w.id || !om || om === wm) continue;
+    let dup = false;
+    for (let j = 0; j < others.length; j++) if (others[j].text === om) { dup = true; break; }
+    if (!dup) others.push({ text: om, ok: false });
+  }
+  shuffleInPlace(others);
+  for (let i = 0; i < 2 && i < others.length; i++) opts.push(others[i]);
+  shuffleInPlace(opts);
+  b.wordId = w.id;
+  b.options = opts;
+  b.top = 0;
+  b.fallMs = Math.max(3600, 7000 - (b.score || 0) * 340);
+  b.spawnedAt = Date.now();
+  b.locked = false;
+  b.lastWrong = -1;
+  b.breaking = false;
+}
+function blockTick() {
+  const b = S.block;
+  if (!b || b.phase !== 'playing' || b.locked) return;
+  const elapsed = Date.now() - b.spawnedAt;
+  b.top = Math.min(100, (elapsed / b.fallMs) * 100);
+  const el = document.getElementById('fallBlock');
+  if (el) el.style.transform = 'translateY(' + Math.round((b.top / 100) * (BLOCK_FIELD_H - BLOCK_BOX_H)) + 'px)';
+  if (b.top >= 100) {
+    b.hearts--;
+    if (b.hearts <= 0) { endBlockGame(false); return; }
+    toast('💥 블록이 땅에 닿았어요! 하트 -1');
+    spawnBlock();
+    render();
+  }
+}
+function blockAnswer(i) {
+  const b = S.block;
+  if (!b || b.phase !== 'playing' || b.locked) return;
+  const opt = b.options[i];
+  if (!opt) return;
+  if (opt.ok) {
+    b.score++;
+    b.locked = true;
+    b.breaking = true;
+    b.lastWrong = -1;
+    if (fallTickId) { clearInterval(fallTickId); fallTickId = null; }
+    render();
+    blockNextTimer = setTimeout(function () {
+      blockNextTimer = null;
+      const bb = S.block;
+      if (!bb || bb.phase !== 'playing') return;
+      if (bb.score >= bb.target) { endBlockGame(true); return; }
+      spawnBlock();
+      render();
+      fallTickId = setInterval(blockTick, 50);
+    }, 460);
+  } else {
+    b.hearts--;
+    b.lastWrong = i;
+    if (b.hearts <= 0) { endBlockGame(false); return; }
+    render();
+  }
+}
+function endBlockGame(cleared) {
+  const b = S.block;
+  if (!b) return;
+  if (fallTickId) { clearInterval(fallTickId); fallTickId = null; }
+  if (blockNextTimer) { clearTimeout(blockNextTimer); blockNextTimer = null; }
+  b.phase = cleared ? 'done' : 'over';
+  b.cleared = !!cleared;
+  b.breaking = false;
+  dailyAdd('game', 1);
+  const prev = quests.bestBlock || 0;
+  b.isBest = (b.score > prev);
+  if (b.isBest) quests.bestBlock = b.score;
+  const xp = cleared ? 15 : 5, em = cleared ? 3 : 1, di = (cleared && b.isBest) ? 1 : 0;
+  b.reward = { xp: xp, em: em, di: di };
+  persistQuests();
+  grantReward(xp, em, di);
+  render();
+}
+
+function viewGames() {
+  if (S.match) return viewMatch();
+  if (S.block) return viewBlock();
+  const bm = quests.bestMatch;
+  const bb = quests.bestBlock || 0;
+  return '' +
+    '<div class="screen-head"><h2>🎮 미니게임</h2></div>' +
+    '<section class="mc-panel games-intro">' +
+      '<p class="lead">단어를 재미있게 복습하는 <b>마크풍 미니게임 2가지</b>!<br>한 판 하면 <b>오늘의 퀘스트</b>에도 쌓이고, 최고 기록에 도전해 봐요.</p>' +
+    '</section>' +
+    '<div class="game-grid">' +
+      '<article class="mc-panel game-card game-match">' +
+        '<div class="game-ico" aria-hidden="true">🃏</div>' +
+        '<div class="game-name">카드 짝맞추기</div>' +
+        '<div class="game-desc">영단어 카드와 한글 뜻 카드를 짝지어 모두 없애요! <b>3분 타임어택</b></div>' +
+        '<div class="game-best">' + (bm != null ? '🏆 최고 기록: ' + bm + '초' : '🏆 아직 기록이 없어요') + '</div>' +
+        '<button type="button" class="mc-btn gold big" data-act="match-start">🃏 짝맞추기 시작</button>' +
+      '</article>' +
+      '<article class="mc-panel game-card game-block">' +
+        '<div class="game-ico" aria-hidden="true">⛏️</div>' +
+        '<div class="game-name">블록 깨기</div>' +
+        '<div class="game-desc">위에서 떨어지는 단어 블록! 땅에 닿기 전에 알맞은 뜻을 골라 <b>곡괭이로 부숴요</b>.</div>' +
+        '<div class="game-best">' + (bb > 0 ? '🏆 최고 기록: ' + bb + '블록' : '🏆 아직 기록이 없어요') + '</div>' +
+        '<button type="button" class="mc-btn green big" data-act="block-start">⛏️ 블록 깨기 시작</button>' +
+      '</article>' +
+    '</div>';
+}
+
+function viewMatch() {
+  const m = S.match;
+  if (m.phase === 'done' || m.phase === 'timeup') {
+    const r = m.reward || { xp: 0, em: 0, di: 0 };
+    const done = m.phase === 'done';
+    return '' +
+      '<section class="mc-panel done-panel">' +
+        '<div class="done-emoji" aria-hidden="true">' + (done ? '🏆' : '⏰') + '</div>' +
+        '<h2>' + (done ? '짝맞추기 완료!' : '시간 초과!') + '</h2>' +
+        '<div class="score-big">' + m.matchedPairs + ' / ' + m.pairs + '</div>' +
+        '<div class="muted">' + (done ? '걸린 시간 ' + m.elapsed + '초 · ' + m.moves + '번 만에 모두 맞췄어요!' : '3분 안에 짝을 모두 맞추지 못했어요. 한 번 더 도전!') + '</div>' +
+        (done ? '<div class="reward-line">+' + r.xp + ' XP · +' + r.em + ' 에메랄드' + (r.di ? ' · +' + r.di + ' 다이아몬드 💎' : '') + '</div>' : '') +
+        (done && m.isBest ? '<div class="perfect">🏆 신기록! 최고 기록을 세웠어요!</div>' : '') +
+        '<div class="done-actions">' +
+          '<button type="button" class="mc-btn green" data-act="match-start">한 번 더! 🃏</button>' +
+          '<button type="button" class="mc-btn" data-act="game-quit">🎮 게임 목록</button>' +
+        '</div>' +
+      '</section>';
+  }
+  return '' +
+    '<div class="session-top">' +
+      '<div class="progress-line"><span>🃏 카드 짝맞추기</span><span id="matchTimer">⏱ ' + fmtTime(m.left) + '</span></div>' +
+      '<button type="button" class="link-btn" data-act="game-quit">그만하기</button>' +
+    '</div>' +
+    '<div class="pbar"><div class="pbar-fill" style="width:' + Math.round((m.matchedPairs / Math.max(1, m.pairs)) * 100) + '%"></div></div>' +
+    '<section class="mc-panel match-panel">' +
+      '<div class="match-info">영단어와 뜻을 짝지어 없애요! · 맞춘 짝 <b>' + m.matchedPairs + ' / ' + m.pairs + '</b></div>' +
+      '<div class="match-grid">' + m.cards.map(function (c, i) {
+        const open = c.flipped || c.matched;
+        return '<button type="button" class="mc-card ' + c.kind + (open ? ' flipped' : '') + (c.matched ? ' matched' : '') + '" data-act="match-flip" data-i="' + i + '" data-wid="' + esc(c.wid) + '" data-kind="' + c.kind + '" aria-label="' + (open ? esc(c.text) : '카드 뒤집기') + '">' +
+          '<span class="mc-card-face">' + (open ? esc(c.text) : '⛏') + '</span></button>';
+      }).join('') + '</div>' +
+    '</section>';
+}
+
+function viewBlock() {
+  const b = S.block;
+  if (b.phase === 'done' || b.phase === 'over') {
+    const r = b.reward || { xp: 0, em: 0, di: 0 };
+    const done = b.phase === 'done';
+    return '' +
+      '<section class="mc-panel done-panel">' +
+        '<div class="done-emoji" aria-hidden="true">' + (done ? '🏆' : '💔') + '</div>' +
+        '<h2>' + (done ? '블록 깨기 성공!' : '게임 끝!') + '</h2>' +
+        '<div class="score-big">' + b.score + ' / ' + b.target + '</div>' +
+        '<div class="muted">' + (done ? '블록을 모두 부쉈어요! 곡괭이 실력 최고!' : '하트를 모두 잃었어요. 다시 도전해 봐요!') + '</div>' +
+        '<div class="reward-line">+' + r.xp + ' XP · +' + r.em + ' 에메랄드' + (r.di ? ' · +' + r.di + ' 다이아몬드 💎' : '') + '</div>' +
+        (b.isBest ? '<div class="perfect">🏆 신기록! 최고 기록을 세웠어요!</div>' : '') +
+        '<div class="done-actions">' +
+          '<button type="button" class="mc-btn green" data-act="block-start">한 번 더! ⛏️</button>' +
+          '<button type="button" class="mc-btn" data-act="game-quit">🎮 게임 목록</button>' +
+        '</div>' +
+      '</section>';
+  }
+  const w = findWord(b.wordId);
+  const ty = Math.round((b.top / 100) * (BLOCK_FIELD_H - BLOCK_BOX_H));
+  return '' +
+    '<div class="session-top">' +
+      '<div class="progress-line"><span>⛏️ 블록 깨기</span><span>❤️ ' + b.hearts + '</span></div>' +
+      '<button type="button" class="link-btn" data-act="game-quit">그만하기</button>' +
+    '</div>' +
+    '<section class="mc-panel block-panel">' +
+      '<div class="block-info"><span>부순 블록 <b>' + b.score + ' / ' + b.target + '</b></span><span>하트 <b>' + '❤️'.repeat(Math.max(0, b.hearts)) + '</b></span></div>' +
+      '<div class="block-field" id="blockField">' +
+        '<div class="fall-block' + (b.breaking ? ' breaking' : '') + '" id="fallBlock" style="transform:translateY(' + ty + 'px)">' + esc(w ? w.word : '') + '</div>' +
+        (b.breaking ? '<div class="pick-swing" aria-hidden="true">⛏️💥</div>' : '') +
+      '</div>' +
+      '<div class="blk-q">' + (b.breaking ? '💥 부셨다! 다음 블록!' : '이 단어의 뜻은? 골라서 곡괭이로 부숴요!') + '</div>' +
+      '<div class="blk-options">' + b.options.map(function (o, i) {
+        return '<button type="button" class="blk-opt' + (b.lastWrong === i ? ' wrong' : '') + '" data-act="blk-answer" data-i="' + i + '"' + (b.breaking ? ' disabled' : '') + '>' + esc(o.text) + '</button>';
+      }).join('') + '</div>' +
+    '</section>';
+}
+
+/* =====================================================
+   화면: 단어 추가 · 단어 수정 모달
+   ===================================================== */
+function editModalHTML() {
+  const w = findWord(S.editId);
+  if (!w) return '';
+  const d = S.editDraft || { meaning: w.meaning, synonyms: (w.synonyms || []).join(', '), unit: w.unit || '', engMeaning: w.engMeaning || '', example: w.example || '', exampleKo: w.exampleKo || '' };
+  return '' +
+    '<div class="modal-backdrop" data-act="close-edit-bg">' +
+      '<div class="modal mc-panel" role="dialog" aria-modal="true" aria-label="단어 수정">' +
+        '<div class="modal-head"><h2>✏️ 단어 수정</h2>' +
+          '<button type="button" class="icon-btn" data-act="close-edit" aria-label="닫기">✖</button></div>' +
+        '<div class="modal-body">' +
+          '<div class="edit-word">' + esc(w.word) + '<span>' + esc(w.book) + '</span></div>' +
+          '<label class="field-lbl" for="editMeaning">한글 뜻</label>' +
+          '<input id="editMeaning" class="mc-input" type="text" value="' + esc(d.meaning || '') + '" maxlength="60">' +
+          '<label class="field-lbl" for="editEngMeaning">영어로 단어 뜻 (선택)</label>' +
+          '<input id="editEngMeaning" class="mc-input" type="text" value="' + esc(d.engMeaning || '') + '" maxlength="80" placeholder="a round fruit">' +
+          '<label class="field-lbl" for="editUnit">단원 (선택)</label>' +
+          '<input id="editUnit" class="mc-input" type="text" value="' + esc(d.unit || '') + '" maxlength="30" placeholder="1단원">' +
+          '<label class="field-lbl" for="editSynonyms">비슷한 단어 (쉼표로 구분)</label>' +
+          '<input id="editSynonyms" class="mc-input" type="text" value="' + esc(d.synonyms || '') + '" maxlength="80" placeholder="glad, joyful">' +
+          '<label class="field-lbl" for="editExample">짧은 예문 (선택)</label>' +
+          '<textarea id="editExample" class="import-text" rows="2" placeholder="I ate a red apple.">' + esc(d.example || '') + '</textarea>' +
+          '<label class="field-lbl" for="editExampleKo">예문 해석 (선택)</label>' +
+          '<textarea id="editExampleKo" class="import-text" rows="2" placeholder="나는 빨간 사과를 먹었다.">' + esc(d.exampleKo || '') + '</textarea>' +
+          '<p class="note">예문에 이 단어가 들어가면 <b>📝 예문 빈칸</b> 문제로 나와요. 비워 두면 뜻으로 간단한 예문을 자동으로 만들어요.</p>' +
+        '</div>' +
+        '<div class="modal-foot">' +
+          '<button type="button" class="mc-btn" data-act="close-edit">취소</button>' +
+          '<button type="button" class="mc-btn green" data-act="save-edit">저장 ✅</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function renderModal() {
+  const root = document.getElementById('modalRoot');
+  if (!root) return;
+  if (S.modal === 'char') {
+    document.body.classList.add('modal-open');
+    root.innerHTML = charPopupHTML();
+    return;
+  }
+  if (S.modal === 'edit') {
+    const html = editModalHTML();
+    if (!html) { S.modal = null; document.body.classList.remove('modal-open'); root.innerHTML = ''; return; }
+    document.body.classList.add('modal-open');
+    root.innerHTML = html;
+    return;
+  }
+  if (S.modal === 'pw') {
+    document.body.classList.add('modal-open');
+    root.innerHTML = pwModalHTML();
+    return;
+  }
+  if (S.modal === 'settings') {
+    document.body.classList.add('modal-open');
+    root.innerHTML = settingsModalHTML();
+    return;
+  }
+  if (S.modal !== 'import') {
+    root.innerHTML = '';
+    document.body.classList.remove('modal-open');
+    return;
+  }
+  document.body.classList.add('modal-open');
+  root.innerHTML = '' +
+    '<div class="modal-backdrop" data-act="close-import-bg">' +
+      '<div class="modal mc-panel" role="dialog" aria-modal="true" aria-label="단어 추가">' +
+        '<div class="modal-head"><h2>📸 단어 추가하기</h2>' +
+          '<button type="button" class="icon-btn" data-act="close-import" aria-label="닫기">✖</button></div>' +
+        '<div class="modal-body">' +
+          '<h3>1️⃣ 단어장 사진 고르기</h3>' +
+          '<label class="file-btn mc-btn" for="importPhotoInput">📷 사진 선택해서 미리보기</label>' +
+          '<input id="importPhotoInput" type="file" accept="image/*">' +
+          '<div id="photoPreview">' +
+            (S.importPhoto ? '<img src="' + S.importPhoto + '" alt="단어장 사진 미리보기">' : '<div class="photo-ph">아직 사진을 고르지 않았어요</div>') +
+          '</div>' +
+          '<p class="note">' + (IS_WEB
+            ? '웹 브라우저에서는 사진 속 글자를 바로 읽지 않아요. 아이폰 <b>사진</b> 앱에서 사진을 길게 눌러 <b>글자 복사(라이브 텍스트)</b>한 뒤 아래 상자에 붙여넣어 주세요. 고른 사진은 미리보기로 보여요.'
+            : '미니앱은 보안상 사진 속 글자를 자동으로 읽을 수 없어요. 아이폰 <b>사진</b> 앱에서 사진을 길게 눌러 <b>글자 복사(라이브 텍스트)</b>한 뒤 아래 상자에 붙여넣거나, <b>피클 채팅으로 사진을 보내면</b> 읽어서 단어장에 넣어 드려요!') +
+          '</p>' +
+          (IS_WEB ? '' : '<a class="mc-btn blue prompt-link" href="prompt:아들 단어장 사진 올릴 테니 마인크래프트 단어장에 넣어 줘!">📸 피클 채팅에 단어장 사진 보내기</a>') +
+          '<h3>2️⃣ 단어 글자 붙여넣기</h3>' +
+          '<textarea id="importText" class="import-text" rows="7" placeholder="apple 사과&#10;happy 행복한, 기쁜&#10;big 큰 / small 작은&#10;apple : 사과&#10;grape 포도 :: I like grape juice."></textarea>' +
+          '<p class="note">예문도 넣고 싶으면 <code>grape 포도 :: I like grape juice.</code> 처럼 <b>::</b> 뒤에 적어요. 예문이 없으면 자동 예문으로 빈칸 문제를 내요.</p>' +
+          '<div class="book-row">' +
+            '<label for="importBook">📚 단어장 이름</label>' +
+            '<input id="importBook" class="mc-input" type="text" value="' + esc(S.importBook) + '" maxlength="20">' +
+          '</div>' +
+          '<div id="importPreview" class="import-preview"></div>' +
+        '</div>' +
+        '<div class="modal-foot">' +
+          '<button type="button" class="mc-btn" data-act="close-import">취소</button>' +
+          '<button type="button" class="mc-btn green" id="doImportBtn" data-act="do-import">✅ 0개 단어 등록</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  const ta = document.getElementById('importText');
+  if (ta) ta.value = S.importText || '';
+  updateImportPreview();
+}
+
+function updateImportPreview() {
+  const box = document.getElementById('importPreview');
+  const btn = document.getElementById('doImportBtn');
+  if (!box) return;
+  const parsed = parseVocabText(S.importText || '');
+  const fresh = parsed.filter(function (p) { return !findWord(makeId(p.word)); });
+  const upd = parsed.length - fresh.length;
+  if (!parsed.length) {
+    box.innerHTML = '<p class="muted" style="margin:0">붙여넣으면 여기에 추가될 단어가 보여요.</p>';
+  } else {
+    box.innerHTML = '<div class="pv-head">추가될 단어 <b>' + fresh.length + '</b>개' + (upd ? ' · 이미 있는 단어 ' + upd + '개(뜻 업데이트)' : '') + '</div>' +
+      '<ul class="pv-list">' + parsed.slice(0, 40).map(function (p) {
+        return '<li><b>' + esc(p.word) + '</b><span>' + esc(p.meaning) + '</span>' +
+          (p.synonyms.length ? '<em>🔁 ' + p.synonyms.map(esc).join(' · ') + '</em>' : '') +
+          (p.example ? '<em>📝 ' + esc(p.example) + '</em>' : '') + '</li>';
+      }).join('') + '</ul>' +
+      (parsed.length > 40 ? '<p class="muted" style="margin:6px 0 0">…외 ' + (parsed.length - 40) + '개</p>' : '');
+  }
+  if (btn) {
+    btn.textContent = '✅ ' + parsed.length + '개 단어 등록';
+    btn.disabled = parsed.length === 0;
+  }
+}
+
+function doImport() {
+  const parsed = parseVocabText(S.importText || '');
+  if (!parsed.length) { toast('붙여넣은 단어가 없어요. 예: apple 사과'); return; }
+  const book = String(S.importBook || '').trim() || IMPORT_BOOK;
+  const res = importParsed(parsed, book);
+  S.modal = null;
+  S.importText = '';
+  S.importPhoto = null;
+  S.importBook = IMPORT_BOOK;
+  S.wordFilter = 'ALL';
+  S.screen = 'words';
+  render();
+  toast('✅ ' + res.added + '개 추가' + (res.updated ? ', ' + res.updated + '개 업데이트' : '') + '! 단어장에 들어왔어요', 'ok');
+}
+
+/* =====================================================
+   부모 설정 · 비밀번호 잠금 · 구글 시트 자동 연동
+   ===================================================== */
+function openSettingsGate() {
+  S.pwErr = '';
+  S.syncMsg = '';
+  S.pwChangeMsg = '';
+  S.showGas = false;
+  S.modal = 'pw';
+  render();
+}
+function submitParentPw() {
+  const inp = document.getElementById('pwInput');
+  const val = String(inp ? inp.value : '').trim();
+  const pw = String(settings.parentPw || DEFAULT_PARENT_PW);
+  if (val === pw) {
+    S.pwErr = '';
+    S.modal = 'settings';
+    render();
+    return;
+  }
+  S.pwErr = '❌ 비밀번호가 맞지 않아요. 다시 넣어 주세요.';
+  const errEl = document.getElementById('pwErr');
+  if (errEl) errEl.textContent = S.pwErr;
+  if (inp) { inp.value = ''; try { inp.focus(); } catch (e) {} }
+}
+function closeSettings() {
+  S.modal = null;
+  S.pwErr = '';
+  S.syncMsg = '';
+  S.pwChangeMsg = '';
+  S.showGas = false;
+  render();
+}
+function changeParentPw() {
+  const a = document.getElementById('newPwInput');
+  const b = document.getElementById('newPwConfirm');
+  const v1 = String(a ? a.value : '').trim();
+  const v2 = String(b ? b.value : '').trim();
+  const msgEl = document.getElementById('pwChangeMsg');
+  const say = function (msg, ok) {
+    S.pwChangeMsg = msg;
+    if (msgEl) { msgEl.textContent = msg; msgEl.className = 'err-text' + (ok ? ' ok' : ''); }
+  };
+  if (!v1) { say('새 비밀번호를 넣어 주세요.', false); return; }
+  if (v1 !== v2) { say('❌ 새 비밀번호가 서로 달라요. 다시 확인해 주세요.', false); return; }
+  settings.parentPw = v1;
+  persistSettings();
+  if (a) a.value = '';
+  if (b) b.value = '';
+  S.pwChangeMsg = '✅ 부모 비밀번호를 바꿨어요.';
+  renderModal();
+  toast('🔑 부모 비밀번호를 바꿨어요', 'ok');
+}
+function saveSheetUrl() {
+  const inp = document.getElementById('sheetUrlInput');
+  settings.sheetUrl = String(inp ? inp.value : '').trim();
+  persistSettings();
+  S.syncMsg = settings.sheetUrl ? '💾 시트 주소를 저장했어요.' : '시트 주소를 비웠어요.';
+  renderModal();
+  toast(S.syncMsg, 'ok');
+}
+
+function normSheetRow(r) {
+  if (!r || typeof r !== 'object') return null;
+  const word = String(r.word == null ? '' : r.word).trim();
+  if (!word) return null;
+  return {
+    word: word,
+    meaning: String(r.meaning == null ? '' : r.meaning).trim(),
+    unit: String(r.unit == null ? '' : r.unit).trim(),
+    engMeaning: String(r.engMeaning == null ? '' : r.engMeaning).trim(),
+    example: String(r.example == null ? '' : r.example).trim(),
+    exampleKo: String(r.exampleKo == null ? '' : r.exampleKo).trim()
+  };
+}
+
+/* 시트 하나를 그 이름을 book(단어장 세트 이름)으로 불러온다. 이미 있는 단어는 빈 칸이 아닌 항목만 업데이트 */
+function importSheet(name, rows) {
+  let added = 0, updated = 0, count = 0;
+  const now = Date.now();
+  for (let i = 0; i < rows.length; i++) {
+    const p = normSheetRow(rows[i]);
+    if (!p) continue;
+    const id = makeId(p.word);
+    if (!id) continue;
+    count++;
+    const existing = findWord(id);
+    if (existing) {
+      let changed = false;
+      if (p.meaning && p.meaning !== existing.meaning) { existing.meaning = p.meaning; changed = true; }
+      if (p.unit && p.unit !== existing.unit) { existing.unit = p.unit; changed = true; }
+      if (p.engMeaning && p.engMeaning !== existing.engMeaning) { existing.engMeaning = p.engMeaning; changed = true; }
+      if (p.example && p.example !== existing.example) { existing.example = p.example; changed = true; }
+      if (p.exampleKo && p.exampleKo !== existing.exampleKo) { existing.exampleKo = p.exampleKo; changed = true; }
+      if (changed) { persistWord(existing); updated++; }
+    } else {
+      const w = normalizeWord({ id: id, word: p.word, meaning: p.meaning, synonyms: [], unit: p.unit, engMeaning: p.engMeaning, example: p.example, exampleKo: p.exampleKo, book: name, addedAt: now + i + 1 });
+      if (w) { persistWord(w); added++; }
+    }
+  }
+  sortWords();
+  importedSheets[name] = { at: now, count: count };
+  persistImportedSheets();
+  return { added: added, updated: updated, count: count };
+}
+
+/* 이미 가져온 시트 이름은 건너뛰고, mc_imported_sheets에 없는 새 시트만 가져온다 */
+function applySheetCheck(sheets) {
+  const out = { imported: [], skipped: [], total: 0, added: 0 };
+  for (let i = 0; i < sheets.length; i++) {
+    const sh = sheets[i] || {};
+    const name = String(sh.name || '').trim();
+    if (!name) continue;
+    out.total++;
+    if (importedSheets[name]) { out.skipped.push(name); continue; }
+    const res = importSheet(name, Array.isArray(sh.rows) ? sh.rows : []);
+    if (res.count > 0) {
+      out.imported.push({ name: name, count: res.count, added: res.added, updated: res.updated });
+      out.added += res.added;
+      toast("📥 새 단어장 '" + name + "' (" + res.count + "개)를 가져왔어요!", 'ok');
+    } else {
+      out.skipped.push(name);
+    }
+  }
+  return out;
+}
+
+function fetchSheetData(url) {
+  return Promise.resolve().then(function () {
+    return fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+  }).then(function (res) {
+    if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0));
+    return res.json();
+  }).then(function (data) {
+    if (!data || data.ok === false) throw new Error((data && data.message) || '시트 응답 오류');
+    return Array.isArray(data.sheets) ? data.sheets : [];
+  });
+}
+
+/* 앱을 열 때(웹용) 시트 주소가 있으면 자동으로 새 날짜 시트만 가져온다. 실패하면 조용히 무시 */
+function autoSyncSheet() {
+  if (!IS_WEB) return;
+  const url = String(settings.sheetUrl || '').trim();
+  if (!url) return;
+  fetchSheetData(url).then(function (sheets) {
+    applySheetCheck(sheets);
+    settings.sheetSyncedAt = Date.now();
+    persistSettings();
+    render();
+  }).catch(function () { /* 네트워크 오류는 조용히 무시하고 로컬 데이터 유지 */ });
+}
+
+/* 부모 설정에서 '🔄 지금 시트 확인하기'를 눌렀을 때 */
+function syncSheetNow() {
+  if (!IS_WEB) {
+    S.syncMsg = '미니앱에서는 보안상 구글 시트 자동 연결이 막혀 있어요. 웹용 주소에서 사용해 주세요.';
+    renderModal();
+    toast('미니앱에서는 구글 시트 자동 연결이 막혀 있어요');
+    return;
+  }
+  const inp = document.getElementById('sheetUrlInput');
+  const url = String(inp ? inp.value : settings.sheetUrl || '').trim();
+  settings.sheetUrl = url;
+  persistSettings();
+  const msgEl = document.getElementById('syncMsg');
+  if (!url) {
+    S.syncMsg = '먼저 구글 Apps Script 웹 앱 주소를 넣어 주세요.';
+    if (msgEl) { msgEl.textContent = S.syncMsg; msgEl.className = 'sync-msg bad'; }
+    toast('시트 주소를 먼저 넣어 주세요');
+    return;
+  }
+  if (msgEl) { msgEl.textContent = '🔄 시트를 확인하는 중…'; msgEl.className = 'sync-msg'; }
+  fetchSheetData(url).then(function (sheets) {
+    const res = applySheetCheck(sheets);
+    settings.sheetSyncedAt = Date.now();
+    persistSettings();
+    let msg;
+    if (res.imported.length) {
+      msg = '✅ 새 단어장 ' + res.imported.length + '개를 가져왔어요 (' + res.imported.map(function (x) { return x.name + ' ' + x.count + '개'; }).join(', ') + ')';
+    } else if (res.total === 0) {
+      msg = '❌ 시트에서 단어장을 찾지 못했어요. 1행 제목(단어 등)과 2행부터의 단어를 확인해 주세요.';
+    } else {
+      msg = '새로 가져온 시트가 없어요. (이미 가져온 시트 ' + res.skipped.length + '개) · 가져온 시트 ' + Object.keys(importedSheets).length + '개';
+    }
+    S.syncMsg = msg;
+    render();
+    toast(msg, res.imported.length ? 'ok' : '');
+  }).catch(function () {
+    S.syncMsg = '❌ 시트를 불러오지 못했어요. 주소와 배포 설정(웹 앱 · 모든 사용자)을 확인해 주세요.';
+    renderModal();
+    toast('시트를 불러오지 못했어요');
+  });
+}
+function resetImportedSheet(name) {
+  if (!name || !importedSheets[name]) return;
+  delete importedSheets[name];
+  persistImportedSheets();
+  S.syncMsg = "↺ '" + name + "' 시트 기록을 초기화했어요. 🔄 지금 시트 확인하기를 누르면 다시 가져와요.";
+  renderModal();
+  toast('시트 기록을 초기화했어요');
+}
+
+function gasCopyManual() {
+  /* 클립보드가 막힌 화면(아이폰 앱 등)에서는 코드를 펼쳐 길게 눌러 복사할 수 있게 보여 준다 */
+  S.showGas = true;
+  renderModal();
+  const pre = document.getElementById('gasCode');
+  if (pre) {
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(pre);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(range);
+    } catch (e) { /* ignore */ }
+  }
+  toast('복사가 막혔어요. 아래 코드를 길게 눌러 직접 복사해 주세요');
+}
+function copyGasCode() {
+  const text = GAS_VOCAB_CODE;
+  const fallback = function () {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) toast('📋 Apps Script 코드를 복사했어요!', 'ok');
+      else gasCopyManual();
+    } catch (e) {
+      gasCopyManual();
+    }
+  };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('📋 Apps Script 코드를 복사했어요!', 'ok'); }, fallback);
+    } else {
+      fallback();
+    }
+  } catch (e) { fallback(); }
+}
+
+function pwModalHTML() {
+  return '' +
+    '<div class="modal-backdrop" data-act="close-pw-bg">' +
+      '<div class="modal mc-panel" role="dialog" aria-modal="true" aria-label="부모 설정 잠금">' +
+        '<div class="modal-head"><h2>⚙️ 부모 설정</h2>' +
+          '<button type="button" class="icon-btn" data-act="close-pw" aria-label="닫기">✖</button></div>' +
+        '<div class="modal-body">' +
+          '<div class="pw-box">' +
+            '<p class="lead">부모님만 여는 <b>설정</b>이에요.<br>비밀번호를 넣어 주세요. 🔒</p>' +
+            '<label class="field-lbl" for="pwInput">부모 비밀번호</label>' +
+            '<input id="pwInput" class="mc-input pw-input" type="password" inputmode="numeric" autocomplete="off" placeholder="비밀번호">' +
+            '<div class="pw-err" id="pwErr">' + esc(S.pwErr || '') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="modal-foot">' +
+          '<button type="button" class="mc-btn" data-act="close-pw">취소</button>' +
+          '<button type="button" class="mc-btn green" data-act="pw-submit" id="pwSubmitBtn">확인</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+function settingsModalHTML() {
+  const url = String(settings.sheetUrl || '');
+  const syncAt = Number(settings.sheetSyncedAt) || 0;
+  const syncText = syncAt ? '🕒 마지막으로 시트를 확인한 시각: ' + fmtDateTime(syncAt) : '아직 시트를 확인한 적이 없어요.';
+  const names = Object.keys(importedSheets).sort(function (a, b) {
+    return (importedSheets[b].at || 0) - (importedSheets[a].at || 0) || String(b).localeCompare(String(a));
+  });
+  const importedHtml = names.length
+    ? '<ul class="imported-list">' + names.map(function (n) {
+        const it = importedSheets[n] || {};
+        return '<li><b>' + esc(n) + '</b><span class="muted">' + (it.count || 0) + '개' + (it.at ? ' · ' + esc(fmtDateTime(it.at)) : '') + '</span>' +
+          '<button type="button" class="mini-btn" data-act="reset-imported-sheet" data-name="' + esc(n) + '">↺ 초기화</button></li>';
+      }).join('') + '</ul>'
+    : '<p class="muted" style="margin:0">아직 가져온 시트가 없어요.</p>';
+  const sm = String(S.syncMsg || '');
+  const pcm = String(S.pwChangeMsg || '');
+  return '' +
+    '<div class="modal-backdrop" data-act="close-settings-bg">' +
+      '<div class="modal mc-panel" role="dialog" aria-modal="true" aria-label="부모 설정">' +
+        '<div class="modal-head"><h2>⚙️ 부모 설정</h2>' +
+          '<button type="button" class="icon-btn" data-act="close-settings" aria-label="닫기">✖</button></div>' +
+        '<div class="modal-body">' +
+          '<section class="set-sec" id="sheetSec">' +
+            '<h3>📊 구글 스프레드시트 자동 연결</h3>' +
+            (IS_WEB
+              ? '<p class="note">시트에 단어를 적어 두면 앱을 열 때마다 <b>새 날짜 시트</b>만 골라 단어장으로 자동으로 가져와요. (이미 가져온 시트는 건너뜀)</p>'
+              : '<div class="box-note" id="miniSheetNotice">미니앱에서는 보안상 구글 시트 자동 연결이 막혀 있어요. 웹용 주소에서 사용하면 실행할 때마다 자동으로 시트를 가져옵니다.</div>') +
+            '<label class="field-lbl" for="sheetUrlInput">Apps Script 웹 앱 URL</label>' +
+            '<input id="sheetUrlInput" class="mc-input" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="script.google.com/macros/s/…/exec" value="' + esc(url) + '">' +
+            '<div class="row-wrap">' +
+              '<button type="button" class="mc-btn green" data-act="save-sheet-url" id="btnSaveSheetUrl">💾 주소 저장</button>' +
+              '<button type="button" class="mc-btn blue" data-act="sync-sheet-now" id="btnSyncSheetNow">🔄 지금 시트 확인하기</button>' +
+            '</div>' +
+            '<div class="sync-status" id="syncStatus">' + esc(syncText) + '</div>' +
+            '<div class="sync-msg' + (sm.indexOf('❌') === 0 ? ' bad' : '') + '" id="syncMsg">' + esc(sm) + '</div>' +
+            '<div class="field-lbl">📥 가져온 시트 기록</div>' +
+            '<div id="importedSheets">' + importedHtml + '</div>' +
+          '</section>' +
+          '<section class="set-sec" id="gasSec">' +
+            '<h3>📜 Apps Script 코드</h3>' +
+            '<ol class="gas-steps">' +
+              '<li>구글 시트에서 <b>확장 프로그램 → Apps Script</b>를 엽니다.</li>' +
+              '<li>기존 코드를 모두 지우고 아래 <b>📋 코드 복사</b>한 코드를 붙여넣고 저장(💾)합니다.</li>' +
+              '<li><b>배포 → 새 배포 → 웹 앱</b>을 고르고 실행 계정은 <b>나</b>, 액세스 권한은 <b>모든 사용자</b>로 배포한 뒤 나온 웹 앱 URL을 위 칸에 붙여넣습니다.</li>' +
+            '</ol>' +
+            '<p class="note">시트 <b>1행</b>에 <b>단원 · 단어 · 단어 뜻 · 영어로 단어 뜻 · 예문 · 해석</b> 처럼 제목을 적고, <b>2행부터</b> 단어를 적으면 돼요. 제목 이름만 맞으면 열 순서는 바뀌어도 괜찮아요.</p>' +
+            '<div class="row-wrap">' +
+              '<button type="button" class="mc-btn" data-act="toggle-gas" id="btnToggleGas">' + (S.showGas ? '🙈 코드 숨기기' : '📜 Apps Script 코드 보기') + '</button>' +
+              '<button type="button" class="mc-btn gold" data-act="copy-gas" id="btnCopyGas">📋 코드 복사</button>' +
+            '</div>' +
+            (S.showGas ? '<pre class="gas-code" id="gasCode">' + esc(GAS_VOCAB_CODE) + '</pre>' : '') +
+          '</section>' +
+          '<section class="set-sec" id="pwSec">' +
+            '<h3>🔑 부모 비밀번호 변경</h3>' +
+            '<p class="note">처음 비밀번호는 <b>1234</b>예요. 아들이 모르는 번호로 바꿔 주세요.</p>' +
+            '<label class="field-lbl" for="newPwInput">새 비밀번호</label>' +
+            '<input id="newPwInput" class="mc-input" type="password" inputmode="numeric" autocomplete="new-password" placeholder="새 비밀번호">' +
+            '<label class="field-lbl" for="newPwConfirm">새 비밀번호 한 번 더</label>' +
+            '<input id="newPwConfirm" class="mc-input" type="password" inputmode="numeric" autocomplete="new-password" placeholder="다시 입력">' +
+            '<div class="err-text' + (pcm.indexOf('✅') === 0 ? ' ok' : '') + '" id="pwChangeMsg">' + esc(pcm) + '</div>' +
+            '<button type="button" class="mc-btn green" data-act="change-pw" id="btnChangePw">🔑 비밀번호 변경</button>' +
+          '</section>' +
+        '</div>' +
+        '<div class="modal-foot">' +
+          '<button type="button" class="mc-btn" data-act="close-settings">닫기</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+}
+
+/* =====================================================
+   렌더링
+   ===================================================== */
+function renderHeader() {
+  const level = levelOf(stats.xp);
+  const info = levelInfo(level);
+  const into = stats.xp % XP_PER_LEVEL;
+  const bb = document.getElementById('brandBlock');
+  if (bb) bb.innerHTML = charState.active ? charSVG(charState.active) : ICON.grass;
+  const ll = document.getElementById('levelLabel');
+  if (ll) ll.textContent = 'Lv.' + level + ' ' + info.name;
+  const pw = document.getElementById('pickWrap');
+  if (pw) pw.innerHTML = ICON.pick(info.color);
+  const fill = document.getElementById('xpFill');
+  if (fill) fill.style.width = Math.round((into / XP_PER_LEVEL) * 100) + '%';
+  const xt = document.getElementById('xpText');
+  if (xt) xt.textContent = into + ' / ' + XP_PER_LEVEL + ' XP';
+  const bar = document.getElementById('xpBar');
+  if (bar) { bar.setAttribute('aria-valuenow', String(into)); bar.setAttribute('aria-valuemax', String(XP_PER_LEVEL)); }
+  const ec = document.getElementById('emeraldCount');
+  if (ec) ec.textContent = String(stats.emeralds || 0);
+  const dc = document.getElementById('diamondCount');
+  if (dc) dc.textContent = String(stats.diamonds || 0);
+}
+
+function renderHotbar() {
+  const slots = document.querySelectorAll('#hotbar .slot');
+  for (let i = 0; i < slots.length; i++) {
+    const btn = slots[i];
+    const on = btn.getAttribute('data-screen') === S.screen;
+    btn.classList.toggle('active', on);
+    if (on) btn.setAttribute('aria-current', 'page'); else btn.removeAttribute('aria-current');
+  }
+  const boxN = wordsInRange('BOX').length;
+  const badge = document.getElementById('boxBadge');
+  if (badge) {
+    badge.hidden = boxN === 0;
+    badge.textContent = String(boxN);
+  }
+}
+
+function render() {
+  renderHeader();
+  renderHotbar();
+  const screenEl = document.getElementById('screen');
+  if (!screenEl) return;
+  let html = '';
+  if (S.screen === 'home') html = viewHome();
+  else if (S.screen === 'words') html = viewWords();
+  else if (S.screen === 'blink') html = viewBlink();
+  else if (S.screen === 'exam') html = viewExam();
+  else if (S.screen === 'box') html = viewBox();
+  else if (S.screen === 'chars') html = viewChars();
+  else if (S.screen === 'games') html = viewGames();
+  screenEl.innerHTML = html;
+  renderModal();
+  if (S.screen === 'exam' && S.exam && S.exam.phase === 'question' && S.exam.mode !== 'choice') {
+    const inp = document.getElementById('examInput');
+    if (inp) {
+      try {
+        inp.focus({ preventScroll: true });
+        const n = inp.value.length;
+        inp.setSelectionRange(n, n);
+      } catch (e) { try { inp.focus(); } catch (e2) {} }
+    }
+  }
+}
+
+function goScreen(screen) {
+  if (S.screen === 'blink' && screen !== 'blink') {
+    clearAutoReveal();
+    stopListening();
+    S.blink = null;
+  }
+  if (S.screen === 'exam' && screen !== 'exam') {
+    S.exam = null;
+  }
+  if (S.screen === 'games' && screen !== 'games') {
+    stopGameTimers();
+    S.match = null;
+    S.block = null;
+  }
+  S.screen = screen;
+  if (screen === 'words') S.pendingDelete = null;
+  render();
+  try { window.scrollTo({ top: 0 }); } catch (e) {}
+}
+
+/* =====================================================
+   이벤트
+   ===================================================== */
+document.addEventListener('click', function (ev) {
+  const el = ev.target.closest ? ev.target.closest('[data-act]') : null;
+  if (!el) return;
+  if (el.disabled) return;
+  const act = el.getAttribute('data-act');
+  switch (act) {
+    case 'go': goScreen(el.getAttribute('data-screen')); break;
+    case 'open-settings': openSettingsGate(); break;
+    case 'close-pw': S.modal = null; S.pwErr = ''; render(); break;
+    case 'close-pw-bg': if (ev.target === el) { S.modal = null; S.pwErr = ''; render(); } break;
+    case 'pw-submit': submitParentPw(); break;
+    case 'close-settings': closeSettings(); break;
+    case 'close-settings-bg': if (ev.target === el) closeSettings(); break;
+    case 'save-sheet-url': saveSheetUrl(); break;
+    case 'sync-sheet-now': syncSheetNow(); break;
+    case 'toggle-gas': S.showGas = !S.showGas; renderModal(); break;
+    case 'copy-gas': copyGasCode(); break;
+    case 'change-pw': changeParentPw(); break;
+    case 'reset-imported-sheet': resetImportedSheet(el.getAttribute('data-name')); break;
+    case 'home-blink': goScreen('blink'); break;
+    case 'home-exam': goScreen('exam'); break;
+    case 'home-add': S.screen = 'words'; S.modal = 'import'; render(); break;
+    case 'home-box': goScreen('box'); break;
+    case 'home-words': goScreen('words'); break;
+    case 'home-chars': goScreen('chars'); break;
+    case 'home-review': {
+      const due = srsDueWords();
+      if (!due.length) { toast('오늘 복습할 단어가 없어요! 🎉'); break; }
+      startBlinkWithIds(due.map(function (w) { return w.id; }), 'DUE', '🔁 오늘의 복습');
+      break;
+    }
+    case 'home-games': goScreen('games'); break;
+    case 'quest-claim': claimQuest(el.getAttribute('data-key')); break;
+    case 'open-edit': openEdit(el.getAttribute('data-id')); break;
+    case 'close-edit': S.modal = null; S.editId = null; S.editDraft = null; render(); break;
+    case 'close-edit-bg': if (ev.target === el) { S.modal = null; S.editId = null; S.editDraft = null; render(); } break;
+    case 'save-edit': saveEdit(); break;
+    case 'match-start': startMatchGame(); break;
+    case 'match-flip': matchFlip(Number(el.getAttribute('data-i'))); break;
+    case 'block-start': startBlockGame(); break;
+    case 'blk-answer': blockAnswer(Number(el.getAttribute('data-i'))); break;
+    case 'game-quit': stopGameTimers(); S.match = null; S.block = null; render(); break;
+    case 'char-gacha-em': summonRandomChar(); break;
+    case 'char-gacha-di': summonRarePlusChar(); break;
+    case 'char-summon': summonTargetChar(el.getAttribute('data-id')); break;
+    case 'char-set-active': {
+      const id = el.getAttribute('data-id');
+      const c = charById(id);
+      if (c && charState.owned[id]) {
+        charState.active = id;
+        persistChars();
+        render();
+        toast('⭐ ' + c.name + josaEul(c.name) + ' 대표 캐릭터로 장착했어요!', 'ok');
+      }
+      break;
+    }
+    case 'close-char': closeCharPopup(); render(); break;
+    case 'close-char-bg': if (ev.target === el) { closeCharPopup(); render(); } break;
+    case 'char-open-book': {
+      S.charQueue.length = 0;
+      S.modal = null;
+      S.charShowing = null;
+      goScreen('chars');
+      break;
+    }
+    case 'open-import': S.modal = 'import'; render(); break;
+    case 'close-import': S.modal = null; render(); break;
+    case 'close-import-bg': if (ev.target === el) { S.modal = null; render(); } break;
+    case 'do-import': doImport(); break;
+    case 'set-word-filter': S.wordFilter = el.getAttribute('data-book') || 'ALL'; S.pendingDelete = null; render(); break;
+    case 'ask-delete': S.pendingDelete = el.getAttribute('data-id'); render(); break;
+    case 'cancel-delete': S.pendingDelete = null; render(); break;
+    case 'do-delete': {
+      const id = el.getAttribute('data-id');
+      if (findWord(id)) {
+        removeWordById(id);
+        S.pendingDelete = null;
+        render();
+        toast('단어를 지웠어요');
+      }
+      break;
+    }
+    case 'speak': speakWord(el.getAttribute('data-word')); break;
+    case 'blink-range': S.blinkRange = el.getAttribute('data-range'); render(); break;
+    case 'blink-toggle-auto': settings.autoReveal = !settings.autoReveal; persistSettings(); render(); break;
+    case 'blink-toggle-shuffle': settings.shuffle = !settings.shuffle; persistSettings(); render(); break;
+    case 'blink-start': startBlink(el.getAttribute('data-range') || S.blinkRange); break;
+    case 'blink-reveal': blinkReveal(); break;
+    case 'blink-mic': toggleMic(); break;
+    case 'blink-judge': blinkJudge(el.getAttribute('data-ok') === '1'); break;
+    case 'blink-next': blinkNext(); break;
+    case 'blink-quit': clearAutoReveal(); stopListening(); S.blink = null; render(); break;
+    case 'blink-retry-wrong': {
+      const ids = S.blink ? S.blink.results.filter(function (r) { return !r.ok; }).map(function (r) { return r.id; }) : [];
+      startBlinkWithIds(ids, 'BOX', '🧨 틀린 단어 다시 외우기');
+      break;
+    }
+    case 'box-blink': {
+      const ids = wordsInRange('BOX').map(function (w) { return w.id; });
+      startBlinkWithIds(ids, 'BOX', '🧨 자주 틀리는 단어');
+      break;
+    }
+    case 'box-exam': {
+      const list = shuffleInPlace(wordsInRange('BOX').slice());
+      beginExam(list, 'BOX', '🧨 자주 틀리는 단어 시험', S.examMode || 'spell');
+      break;
+    }
+    case 'box-master': {
+      const w = findWord(el.getAttribute('data-id'));
+      if (w) { w.mastered = true; persistWord(w); render(); toast('복습 완료! 크리퍼 상자에서 나왔어요 🎉', 'ok'); }
+      break;
+    }
+    case 'box-unmaster': {
+      const w = findWord(el.getAttribute('data-id'));
+      if (w) { w.mastered = false; persistWord(w); render(); toast('다시 크리퍼 상자에 넣었어요 🧨'); }
+      break;
+    }
+    case 'box-toggle-mastered': S.boxOpenMastered = !S.boxOpenMastered; render(); break;
+    case 'exam-range': S.examRange = el.getAttribute('data-range'); render(); break;
+    case 'exam-count': S.examCount = el.getAttribute('data-count'); render(); break;
+    case 'exam-mode': S.examMode = el.getAttribute('data-mode') || 'spell'; render(); break;
+    case 'exam-start': startExam(S.examRange, S.examCount); break;
+    case 'exam-hint': examHint(); break;
+    case 'exam-submit': submitExam(false); break;
+    case 'exam-skip': if (S.exam && S.exam.mode === 'choice') chooseExam(null); else submitExam(true); break;
+    case 'exam-choose': chooseExam(el.getAttribute('data-id')); break;
+    case 'exam-speak': examSpeak(); break;
+    case 'exam-show-mean': if (S.exam) { S.exam.showDictMean = !S.exam.showDictMean; render(); } break;
+    case 'exam-next': examNext(); break;
+    case 'exam-quit': S.exam = null; render(); break;
+    case 'exam-retry-wrong': {
+      const ids = S.exam ? S.exam.wrongIds.slice() : [];
+      const md = S.exam ? S.exam.mode : 'spell';
+      const list = shuffleInPlace(ids.map(findWord).filter(Boolean));
+      beginExam(list, 'BOX', '🧨 틀린 단어 다시 시험', md);
+      break;
+    }
+    case 'exam-restart': S.exam = null; render(); break;
+    default: break;
+  }
+});
+
+document.addEventListener('change', function (ev) {
+  const t = ev.target;
+  if (!t) return;
+  if (t.id === 'importPhotoInput') {
+    const f = t.files && t.files[0];
+    if (!f) return;
+    const fr = new FileReader();
+    fr.onload = function () {
+      S.importPhoto = String(fr.result || '');
+      const pv = document.getElementById('photoPreview');
+      if (pv) pv.innerHTML = '<img src="' + S.importPhoto + '" alt="단어장 사진 미리보기">';
+      toast('사진을 불러왔어요! 이제 글자를 붙여넣어 주세요');
+    };
+    try { fr.readAsDataURL(f); } catch (e) { toast('사진을 불러올 수 없어요'); }
+  }
+  if (t.id === 'blinkSpeed') {
+    settings.autoSec = Number(t.value) || 5;
+    persistSettings();
+    if (S.blink && S.blink.phase === 'question') scheduleAutoReveal();
+  }
+});
+
+document.addEventListener('input', function (ev) {
+  const t = ev.target;
+  if (!t) return;
+  if (t.id === 'importText') { S.importText = t.value; updateImportPreview(); }
+  if (t.id === 'importBook') { S.importBook = t.value; }
+  if (t.id === 'examInput' && S.exam) { S.exam.inputValue = t.value; }
+  if (S.modal === 'edit' && S.editDraft) {
+    if (t.id === 'editMeaning') S.editDraft.meaning = t.value;
+    if (t.id === 'editSynonyms') S.editDraft.synonyms = t.value;
+    if (t.id === 'editUnit') S.editDraft.unit = t.value;
+    if (t.id === 'editEngMeaning') S.editDraft.engMeaning = t.value;
+    if (t.id === 'editExample') S.editDraft.example = t.value;
+    if (t.id === 'editExampleKo') S.editDraft.exampleKo = t.value;
+  }
+});
+
+document.addEventListener('keydown', function (ev) {
+  if (S.modal === 'char') {
+    if (ev.key === 'Escape' || ev.key === 'Enter') { ev.preventDefault(); closeCharPopup(); render(); }
+    return;
+  }
+  if (ev.key === 'Escape' && S.modal) {
+    if (S.modal === 'settings' || S.modal === 'pw') { closeSettings(); return; }
+    S.modal = null; render(); return;
+  }
+  if (ev.key !== 'Enter') return;
+  const t = ev.target;
+  if (t && (t.tagName === 'BUTTON' || t.tagName === 'A' || t.tagName === 'TEXTAREA')) return;
+  if (t && t.id === 'pwInput') { ev.preventDefault(); submitParentPw(); return; }
+  if (t && t.id === 'examInput') { ev.preventDefault(); submitExam(false); return; }
+  if (S.screen === 'exam' && S.exam && S.exam.phase === 'feedback') { ev.preventDefault(); examNext(); return; }
+  if (S.screen === 'blink' && S.blink && S.blink.phase === 'feedback') { ev.preventDefault(); blinkNext(); }
+});
+
+/* =====================================================
+   시작
+   ===================================================== */
+function init() {
+  const bb = document.getElementById('brandBlock');
+  if (bb) bb.innerHTML = ICON.grass;
+  const ei = document.getElementById('emeraldIco');
+  if (ei) ei.innerHTML = ICON.emerald;
+  const di = document.getElementById('diamondIco');
+  if (di) di.innerHTML = ICON.diamond;
+  const mb = document.getElementById('modeBadge');
+  if (mb) {
+    mb.textContent = IS_WEB
+      ? (SR_SUPPORTED ? '🌐 웹 모드 · 🎤 음성 인식 ON' : '🌐 웹 모드 · 👀 터치로 확인')
+      : '📱 미니앱 모드 · 👀 터치로 확인';
+  }
+  loadAll();
+  render();
+  autoSyncSheet();
+}
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
