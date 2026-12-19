@@ -116,6 +116,10 @@ main#screen{width:100%;max-width:920px;margin:0 auto;padding:14px 12px calc(106p
 }
 .chip.on{background:#4f9a2c;color:#fff;box-shadow:inset 2px 2px 0 var(--green-hi), inset -2px -3px 0 var(--green-lo), 0 3px 0 #000;text-shadow:1px 1px 0 rgba(0,0,0,.5);}
 .chip:disabled{opacity:.45;cursor:not-allowed;}
+.chip.folder{background:#5a4020;color:#ffe6a8;box-shadow:inset 2px 2px 0 #8a6a3c, inset -2px -3px 0 #34240f, 0 3px 0 #000;}
+.chip.folder.open{background:#8a6209;color:#fff;box-shadow:inset 2px 2px 0 #ffe37a, inset -2px -3px 0 #5c4006, 0 3px 0 #000;}
+.chip.sub-chip{background:#3f4a3a;color:#dff0d4;box-shadow:inset 2px 2px 0 #5f6f56, inset -2px -3px 0 #232b20, 0 3px 0 #000;}
+.chip.sub-chip.on{background:#4f9a2c;color:#fff;box-shadow:inset 2px 2px 0 var(--green-hi), inset -2px -3px 0 var(--green-lo), 0 3px 0 #000;text-shadow:1px 1px 0 rgba(0,0,0,.5);}
 
 .link-btn{background:none;border:none;padding:6px 8px;min-height:44px;color:#9fe0ff;font-size:13px;text-decoration:underline;cursor:pointer;font-family:var(--font-kor);}
 
@@ -446,12 +450,12 @@ main#screen{width:100%;max-width:920px;margin:0 auto;padding:14px 12px calc(106p
 
 /* ===== 미니게임 ===== */
 .games-intro{background:#3a2f55;}
-.game-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;}
+.game-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:stretch;}
 @media (min-width:640px){.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
-.game-card{display:flex;flex-direction:column;gap:6px;text-align:left;background:#2f3d5c;}
+.game-card{display:flex;flex-direction:column;align-self:stretch;height:100%;gap:6px;text-align:left;background:#2f3d5c;}
 .game-ico{font-size:30px;line-height:1;}
 .game-name{font-size:18px;font-weight:700;color:var(--gold);text-shadow:2px 2px 0 #000;}
-.game-desc{font-size:13px;color:#e8e3d6;line-height:1.5;}
+.game-desc{flex:1 1 auto;font-size:13px;color:#e8e3d6;line-height:1.5;}
 .game-desc b{color:#9be7ff;}
 .game-best{font-size:12.5px;color:#ffe08a;background:rgba(0,0,0,.32);border:2px solid #000;padding:4px 8px;}
 .game-card .mc-btn{margin-top:4px;}
@@ -518,6 +522,17 @@ main#screen{width:100%;max-width:920px;margin:0 auto;padding:14px 12px calc(106p
 .imported-list li{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(0,0,0,.3);border:2px solid #000;padding:6px 8px;min-width:0;}
 .imported-list b{font-size:13px;color:#fff;overflow-wrap:anywhere;min-width:0;}
 .imported-list .muted{flex:1 1 auto;min-width:0;}
+.manage-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+.manage-list li{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:rgba(0,0,0,.3);border:2px solid #000;padding:6px 8px;min-width:0;}
+.manage-list li b{font-size:13px;color:#fff;overflow-wrap:anywhere;min-width:0;}
+.manage-list li .muted{flex:1 1 auto;min-width:0;}
+.manage-words{display:flex;flex-direction:column;gap:2px;max-height:240px;overflow-y:auto;border:2px solid #000;background:rgba(0,0,0,.25);padding:4px 6px;-webkit-overflow-scrolling:touch;}
+.manage-word{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 2px;border-bottom:1px dashed rgba(255,255,255,.14);}
+.manage-word .mini-btn{flex:0 0 auto;}
+.manage-word:last-child{border-bottom:none;}
+.mw-text{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;font-size:13px;color:#f0ebdd;}
+.mw-text b{font-family:var(--font-en);font-size:11px;color:#fff;}
+.mw-text em{font-style:normal;font-size:11px;color:#9fd8ff;}
 .pw-input{width:100%;min-height:50px;font-family:var(--font-en);font-size:18px;letter-spacing:2px;text-align:center;}
 
 /* ===== responsive ===== */
@@ -594,6 +609,8 @@ main#screen{width:100%;max-width:920px;margin:0 auto;padding:14px 12px calc(106p
    기본 설정 / 저장소
    ===================================================== */
 const IS_WEB = /*__IS_WEB__*/true;
+/* 웹용은 앱을 열 때마다 이 Apps Script 주소로 새 날짜 시트를 자동으로 가져옴 (미니앱은 외부 fetch 금지라 빈 값) */
+const DEFAULT_SHEET_URL = IS_WEB ? 'https://script.google.com/macros/s/AKfycbx1jVwFT3r29MVSAQaEpxnXrAj6o8WPchtQfqilInkbYkhBX1abrffdn5hhKikqNZdQQw/exec' : '';
 const LS = window.localStorage;
 const KEY = {
   seed: 'mc_seeded',
@@ -674,7 +691,7 @@ const GAS_VOCAB_CODE = [
   '}'
 ].join('\n');
 
-/* 초등 필수 영단어 15개 (비슷한 단어 포함) */
+/* 내장 예문 사전 (초등 필수 영단어 15개의 예문 · 비슷한 단어) — 자동으로 단어를 채우는 데에는 더 이상 쓰지 않음 */
 const DEFAULT_WORDS = [
   ['apple', '사과', ['fruit'], 'I ate a red apple.'],
   ['happy', '행복한', ['glad', 'joyful'], 'She is happy today.'],
@@ -784,16 +801,17 @@ const ICON = {
 };
 
 /* =====================================================
-   마인크래프트 캐릭터 20종 (픽셀 SVG)
+   마인크래프트 캐릭터 30종 (픽셀 SVG)
    ===================================================== */
 const CHAR_GRADE = {
-  common:    { label: '일반', bg: '#3f4a3a', fg: '#dff0d4', weight: 10, cost: 4 },
-  rare:      { label: '희귀', bg: '#1f4d7a', fg: '#c6e8ff', weight: 6,  cost: 6 },
-  epic:      { label: '영웅', bg: '#4a2b7a', fg: '#e6d2ff', weight: 3,  cost: 8 },
-  legendary: { label: '전설', bg: '#6d4f06', fg: '#ffe98a', weight: 1,  cost: 10 }
+  common:    { label: '일반', bg: '#3f4a3a', fg: '#dff0d4', weight: 10, cost: 6 },
+  rare:      { label: '희귀', bg: '#1f4d7a', fg: '#c6e8ff', weight: 6,  cost: 9 },
+  epic:      { label: '영웅', bg: '#4a2b7a', fg: '#e6d2ff', weight: 3,  cost: 12 },
+  legendary: { label: '전설', bg: '#6d4f06', fg: '#ffe98a', weight: 1,  cost: 16 }
 };
-const CHAR_GACHA_EM = 3;
-const CHAR_COST = { common: 4, rare: 6, epic: 8, legendary: 10 };
+const CHAR_GACHA_EM = 5;
+const CHAR_GACHA_DI = 2;
+const CHAR_COST = { common: 6, rare: 9, epic: 12, legendary: 16 };
 
 const SPRITE = {
   steve: { w: 12, pal: { h: '#46291a', s: '#d9a06a', e: '#2c3ba6', m: '#8c4a3a', c: '#37bdbd', p: '#3a3aa8' }, px: [
@@ -855,7 +873,37 @@ const SPRITE = {
     '..bccccccb..', '.bbbbbbbbbb.', '.bbbbbbbbbb.', '..bbbbbbbb..', '..bb....bb..', '..bb....bb..'] },
   dragon: { w: 12, pal: { b: '#1b1428', p: '#a35cf0' }, px: [
     '.b........b.', 'bb..bbbb..bb', 'bbbbbbbbbbbb', '.bbbbbbbbbb.', '..bbbbbbbb..', '..bppbbppb..',
-    '...bbbbbb...', '...bbbbbb...', '..bbbbbbbb..', '.bb..bb..bb.', '.....bb.....', '....bbbb....'] }
+    '...bbbbbb...', '...bbbbbb...', '..bbbbbbbb..', '.bb..bb..bb.', '.....bb.....', '....bbbb....'] },
+  wither: { w: 12, pal: { b: '#26262e', k: '#0d0d12', e: '#b06cf0', s: '#4a4a5a' }, px: [
+    '..bbb..bbb..', '.bbbbbbbbbb.', '.beebbbbeeb.', '.bbbbbbbbbb.', '..bkbbbkbb..', '.bbbbbbbbbb.',
+    '..sbbbbbbs..', '.bbbbbbbbbb.', 'bb.bbbbbb.bb', '..bbbbbbbb..', '..bb....bb..', '..bb....bb..'] },
+  piglin: { w: 12, pal: { p: '#e8a2a2', e: '#2a1414', t: '#f4e6c8', g: '#d9a43a', c: '#6b3a1e' }, px: [
+    '..pppppppp..', '.pppppppppp.', '.ppeppppepp.', '.pppppppppp.', '.ptpppppptp.', '.pppppppppp.',
+    '.gggggggggg.', '.gppppppppg.', '.gggggggggg.', '..cccccccc..', '..cc....cc..', '..cc....cc..'] },
+  allay: { w: 12, pal: { b: '#5bc8f0', e: '#13263a', w: '#e8f7ff', h: '#9ff0ff' }, px: [
+    '.....hh.....', '...bbbbbb...', '..beebbeeb..', '..bbbbbbbb..', 'ww.bbbbbb.ww', 'www.bbbb.www',
+    '.ww.bbbb.ww.', '...bbbbbb...', '...bbbbbb...', '....bbbb....', '....b..b....', '............'] },
+  sniffer: { w: 12, pal: { g: '#7aa34a', d: '#4f6b2f', e: '#1a1a1a', r: '#c2674a', m: '#e0c060' }, px: [
+    '..gggggggg..', '.gggggggggg.', '.ggeegggeeg.', '.gggggggggg.', 'gggrrrrrrggg', 'ggrrrrrrrrgg',
+    'gggrrrrrrggg', '.gggggggggg.', '..gggggggg..', '.gg.gggg.gg.', '.gg......gg.', '............'] },
+  breeze: { w: 12, pal: { b: '#a878e0', l: '#e0c8ff', d: '#3a2a5a', e: '#ffe45c' }, px: [
+    '..bbbbbbbb..', '.bbbbbbbbbb.', '.bbeebbeebb.', '.bbbbbbbbbb.', '..bddddddb..', '...bbbbbb...',
+    '..ll..ll....', '.ll..ll..ll.', 'll..ll..ll..', '..ll..ll....', '.ll..ll..ll.', '............'] },
+  panda: { w: 12, pal: { w: '#f2f2f2', k: '#1e1e1e', n: '#3a3a3a' }, px: [
+    '.kk......kk.', '.kkwwwwwwkk.', '.wkwwwwwwkw.', '.wwkkwwkkww.', '.wwkkwwkkww.', '.wwwwkkwwww.',
+    '.wwwwwwwwww.', '..wwwwwwww..', '.kkwwwwwwkk.', '.kk.wwww.kk.', '...ww..ww...', '...kk..kk...'] },
+  fox: { w: 12, pal: { o: '#e8832e', w: '#f7f0e0', k: '#2a1a12' }, px: [
+    '.o........o.', '.oo......oo.', '.oooooooooo.', '.ookkoookko.', '.oooooooooo.', '.owwwkkwwwo.',
+    '..owwwwwwo..', '..oooooooo..', '.oooooooooo.', '..oo....oo..', '..kk....kk..', '............'] },
+  dolphin: { w: 12, pal: { b: '#5b9bd8', w: '#d9f0ff', e: '#102030', d: '#2f6a9e' }, px: [
+    '....bbbb....', '..bbbbbbbb..', '.bbbeebbbbb.', 'bbbbbbbbbbb.', 'bbbbbbbbbbbd', 'bdbbbbwwww..',
+    '.bdbbbwwww..', '..bbbbbww...', '...bbbb.....', '....bb......', '............', '............'] },
+  parrot: { w: 12, pal: { r: '#d83a3a', g: '#3fa84a', y: '#ffd23e', k: '#1a1a1a', b: '#2f6fb5' }, px: [
+    '...rrrrrr...', '..rrrrrrrr..', '..rryyrrrr..', '..ryykrrrr..', '..rryyrrrr..', '..rrrrrrrr..',
+    '.rggggggggr.', '.rgggbggggr.', '.rgggbbgggr.', '..rggggggr..', '...rrrrrr...', '....k..k....'] },
+  turtle: { w: 12, pal: { g: '#4e9a4a', d: '#2f6b2f', s: '#8a6a3a', e: '#1a1a1a' }, px: [
+    '...dddddd...', '..dssssssd..', '.dssdssdssd.', '.dsdssssdsd.', '.dssdssdssd.', '..dssssssd..',
+    '...dddddd...', '.gg......gg.', '..gg....gg..', '..gg....gg..', '...g....g...', '............'] }
 };
 
 const CHARS = [
@@ -866,6 +914,8 @@ const CHARS = [
   { id: 'spider', name: '거미', en: 'Spider', grade: 'common', desc: '천장을 타고 다니는 여덟 다리 친구.' },
   { id: 'pig', name: '돼지', en: 'Pig', grade: 'common', desc: '당근을 들면 따라오는 분홍 친구.' },
   { id: 'sheep', name: '양', en: 'Sheep', grade: 'common', desc: '털을 깎으면 양털 3개! 물감으로 색칠도 해요.' },
+  { id: 'parrot', name: '앵무새', en: 'Parrot', grade: 'common', desc: '정글에서 춤추는 알록달록 친구. 소리를 따라 해요.' },
+  { id: 'turtle', name: '거북이', en: 'Turtle', grade: 'common', desc: '느리지만 든든한 바다 친구. 등딱지가 아주 단단해요.' },
   { id: 'creeper', name: '크리퍼', en: 'Creeper', grade: 'rare', desc: '가까이 가면 쉬이익 하고 터져요. 뒤에서 살금살금!' },
   { id: 'enderman', name: '엔더맨', en: 'Enderman', grade: 'rare', desc: '눈을 마주치면 화가 나요. 보라색 눈이 반짝!' },
   { id: 'slime', name: '슬라임', en: 'Slime', grade: 'rare', desc: '초록 젤리 몬스터. 통통 튀어요.' },
@@ -873,12 +923,20 @@ const CHARS = [
   { id: 'wolf', name: '늑대', en: 'Wolf', grade: 'rare', desc: '뼈를 주면 꼬리를 흔들며 따라오는 친구!' },
   { id: 'cat', name: '고양이', en: 'Cat', grade: 'rare', desc: '마을에서 만나는 수염 친구. 크리퍼를 쫓아내요.' },
   { id: 'bee', name: '꿀벌', en: 'Bee', grade: 'rare', desc: '꽃을 찾아 날아다니며 꿀을 모아요.' },
+  { id: 'piglin', name: '피글린', en: 'Piglin', grade: 'rare', desc: '네더에서 금을 좋아하는 돼지 몬스터. 금을 보면 눈이 반짝!' },
+  { id: 'panda', name: '판다', en: 'Panda', grade: 'rare', desc: '대나무를 아삭아삭 먹는 흑백 곰. 귀여움이 최고!' },
+  { id: 'fox', name: '여우', en: 'Fox', grade: 'rare', desc: '눈 속을 살금살금 다니는 영리한 친구.' },
+  { id: 'dolphin', name: '돌고래', en: 'Dolphin', grade: 'rare', desc: '물속에서 가장 영리한 친구. 헤엄치면 아주 빨라요!' },
   { id: 'golem', name: '철 골렘', en: 'Iron Golem', grade: 'epic', desc: '마을을 지키는 쇠 로봇 친구. 팔이 아주 길어요.' },
   { id: 'blaze', name: '블레이즈', en: 'Blaze', grade: 'epic', desc: '불꽃 막대기 몬스터. 네더 요새를 지켜요.' },
   { id: 'ghast', name: '가스트', en: 'Ghast', grade: 'epic', desc: '하늘을 나는 하얀 유령. 불덩이를 던져요.' },
   { id: 'axolotl', name: '액솔로틀', en: 'Axolotl', grade: 'epic', desc: '물속에서 만나는 분홍 도롱뇽. 숨을 오래 참게 해 줘요.' },
+  { id: 'allay', name: '알레이', en: 'Allay', grade: 'epic', desc: '주민을 도와 아이템을 주워 오는 파란 요정. 하늘을 날아요.' },
+  { id: 'sniffer', name: '스니퍼', en: 'Sniffer', grade: 'epic', desc: '알에서 다시 태어난 고대 생물. 땅을 파서 씨앗을 찾아요.' },
+  { id: 'breeze', name: '브리즈', en: 'Breeze', grade: 'epic', desc: '바람을 몰고 다니는 떠다니는 몬스터. 회오리 공격을 해요!' },
   { id: 'warden', name: '워든', en: 'Warden', grade: 'legendary', desc: '깊은 어둠의 수호자. 발소리만 들어도 알아채요.' },
-  { id: 'dragon', name: '엔더 드래곤', en: 'Ender Dragon', grade: 'legendary', desc: '엔더 월드의 마지막 보스! 이기면 진짜 용사예요.' }
+  { id: 'dragon', name: '엔더 드래곤', en: 'Ender Dragon', grade: 'legendary', desc: '엔더 월드의 마지막 보스! 이기면 진짜 용사예요.' },
+  { id: 'wither', name: '위더', en: 'Wither', grade: 'legendary', desc: '세 머리를 가진 네더의 보스. 블랙 해골을 쏘아요!' }
 ];
 
 function charById(id) {
@@ -937,11 +995,11 @@ function pickWeightedChar(pool) {
    ===================================================== */
 let words = [];
 let stats = { xp: 0, emeralds: 0, diamonds: 0, totalAnswered: 0, totalCorrect: 0 };
-let settings = { autoReveal: true, autoSec: 5, shuffle: true, parentPw: DEFAULT_PARENT_PW, sheetUrl: '', sheetSyncedAt: 0 };
+let settings = { autoReveal: true, autoSec: 5, shuffle: true, parentPw: DEFAULT_PARENT_PW, sheetUrl: DEFAULT_SHEET_URL, sheetSyncedAt: 0 };
 let importedSheets = {};
 let charState = { owned: {}, active: null, streak: 0, starter: false };
 let srs = {};
-let quests = { streak: { count: 0, lastDate: '' }, daily: { date: '', words: 0, exam: 0, game: 0, claimed: {} }, bestMatch: null, bestBlock: 0 };
+let quests = { streak: { count: 0, lastDate: '' }, daily: { date: '', set: 0, exam: 0, game: 0, claimed: {} }, bestMatch: null, bestBlock: 0 };
 
 const S = {
   screen: 'home',
@@ -951,6 +1009,9 @@ const S = {
   importText: '',
   importBook: IMPORT_BOOK,
   pendingDelete: null,
+  openMonths: {},
+  pendingDelWord: null,
+  pendingDelBook: null,
   boxOpenMastered: false,
   blinkRange: 'ALL',
   blink: null,
@@ -1172,10 +1233,10 @@ function loadChars() {
 function noteAnswerStreak(ok) {
   charState.streak = ok ? (Number(charState.streak) || 0) + 1 : 0;
   persistChars();
-  if (ok && charState.streak >= 5) {
+  if (ok && charState.streak >= 10) {
     charState.streak = 0;
     persistChars();
-    unlockRandomChar('5연속 정답!');
+    unlockRandomChar('10연속 정답!');
   }
 }
 function grantChar(c, reason) {
@@ -1233,12 +1294,9 @@ function importParsed(list, book) {
   return { added: added, updated: updated };
 }
 
+/* 기본 샘플 단어 자동 시드 없음 — 새로 열어도 빈 단어장으로 시작해 아들의 실제 단어만 보이게 함.
+   mc_seeded는 '처음 열기 확인 완료' 표시로만 남긴다. */
 function seedDefaults() {
-  for (let i = 0; i < DEFAULT_WORDS.length; i++) {
-    const d = DEFAULT_WORDS[i];
-    const w = normalizeWord({ id: makeId(d[0]), word: d[0], meaning: d[1], synonyms: d[2], example: d[3] || '', book: DEFAULT_BOOK, addedAt: i + 1 });
-    if (w) { LS.setItem(KEY.wordPrefix + w.id, JSON.stringify(w)); words.push(w); }
-  }
   LS.setItem(KEY.seed, '1');
 }
 
@@ -1263,9 +1321,6 @@ function loadAll() {
     } catch (e) { /* skip broken */ }
   }
 
-  /* 0) 이미 저장된 단어가 있었는지 기억 (기본 15개를 채울지 결정) */
-  const hadStoredWords = words.length > 0;
-
   try {
     const st = JSON.parse(LS.getItem(KEY.stat) || 'null');
     if (st && typeof st === 'object') {
@@ -1287,7 +1342,7 @@ function loadAll() {
         autoSec: Number(se.autoSec) || settings.autoSec,
         shuffle: se.shuffle !== undefined ? !!se.shuffle : settings.shuffle,
         parentPw: (se.parentPw !== undefined && se.parentPw !== null && String(se.parentPw) !== '') ? String(se.parentPw) : DEFAULT_PARENT_PW,
-        sheetUrl: typeof se.sheetUrl === 'string' ? se.sheetUrl : '',
+        sheetUrl: (typeof se.sheetUrl === 'string' && se.sheetUrl.trim()) ? se.sheetUrl.trim() : DEFAULT_SHEET_URL,
         sheetSyncedAt: Math.max(0, Number(se.sheetSyncedAt) || 0)
       };
     }
@@ -1323,10 +1378,9 @@ function loadAll() {
     } catch (e) { /* ignore */ }
     LS.removeItem(KEY.legacyWords);
   }
-  /* 3) 처음 열었고 저장된 단어가 하나도 없을 때만 기본 15개 채우기 (기존 저장값은 절대 덮어쓰지 않음) */
+  /* 3) 처음 열어도 기본 샘플 단어 15개는 채우지 않음 (2026-12-19 요청). 기존 저장 단어는 절대 건드리지 않음 */
   if (!LS.getItem(KEY.seed)) {
-    if (!hadStoredWords) seedDefaults();
-    else LS.setItem(KEY.seed, '1');
+    seedDefaults();
   }
   sortWords();
 }
@@ -1341,13 +1395,70 @@ function wordsInRange(range) {
   }
   return words.slice();
 }
+/* 날짜 형식 세트 이름: YYYY-MM-DD · YYYY.MM.DD · MM-DD · MM.DD · M.D */
+function dateBookInfo(b) {
+  const s = String(b || '').trim();
+  let m = s.match(/^(\d{4})[-.](\d{1,2})[-.](\d{1,2})(?=$|[^\d])/);
+  if (m) return { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) };
+  m = s.match(/^(\d{1,2})[-.](\d{1,2})$/);
+  if (m) return { year: null, month: Number(m[1]), day: Number(m[2]) };
+  return null;
+}
+function dateBookSortNum(b) {
+  const info = dateBookInfo(b);
+  if (!info) return 0;
+  const y = info.year != null ? info.year : new Date().getFullYear();
+  return y * 10000 + info.month * 100 + info.day;
+}
+function bookMonthInfo(b) {
+  const info = dateBookInfo(b);
+  if (!info) return null;
+  const now = new Date();
+  const cy = now.getFullYear(), cm = now.getMonth() + 1;
+  const isCurrent = info.month === cm && (info.year == null || info.year === cy);
+  /* 연도가 없는 MM.DD·MM-DD도 올해 날짜로 보고 같은 달 묶음에 합친다 (예: 12.16 과 2026-12-19 → 같은 12월 묶음) */
+  const key = String(info.year != null ? info.year : cy) + '-' + String(info.month).padStart(2, '0');
+  const sortNum = (info.year != null ? info.year : cy) * 100 + info.month;
+  return { key: key, label: info.month + '월', sortNum: sortNum, isCurrent: isCurrent };
+}
 function bookList() {
   const out = [];
   words.forEach(function (w) { if (out.indexOf(w.book) < 0) out.push(w.book); });
-  const isDate = function (b) { return /^\d{4}-\d{2}-\d{2}/.test(String(b)); };
-  const dateBooks = out.filter(isDate).sort(function (a, b) { return String(b).localeCompare(String(a)); });
+  const isDate = function (b) { return dateBookInfo(b) != null; };
+  const dateBooks = out.filter(isDate).sort(function (a, b) { return dateBookSortNum(b) - dateBookSortNum(a) || String(b).localeCompare(String(a)); });
   const otherBooks = out.filter(function (b) { return !isDate(b); });
   return dateBooks.concat(otherBooks);
+}
+/* 날짜 세트를 '이번 달'(날짜 칩 그대로)과 '지난 달'(📁 N월 묶음)으로 나눕니다 */
+function bookGroupPlan() {
+  const books = bookList();
+  const cur = [];
+  const months = [];
+  const monthIdx = {};
+  const others = [];
+  books.forEach(function (b) {
+    const mi = bookMonthInfo(b);
+    if (!mi) { others.push(b); return; }
+    if (mi.isCurrent) { cur.push(b); return; }
+    let g = monthIdx[mi.key];
+    if (!g) { g = { key: mi.key, label: mi.label, sortNum: mi.sortNum, books: [] }; monthIdx[mi.key] = g; months.push(g); }
+    g.books.push(b);
+  });
+  months.sort(function (a, b) { return a.sortNum - b.sortNum; });
+  return { cur: cur, months: months, others: others };
+}
+/* 지난 달 묶음 버튼(누르면 그 달의 날짜 세트가 펼쳐짐) + 이번 달 날짜 칩 + 일반 단어장 칩을 그립니다 */
+function bookChipsHTML(renderBookChip) {
+  const plan = bookGroupPlan();
+  let h = '';
+  plan.cur.forEach(function (b) { h += renderBookChip(b, ''); });
+  plan.months.forEach(function (g) {
+    const open = !!S.openMonths[g.key];
+    h += '<button type="button" class="chip folder' + (open ? ' open' : '') + '" data-act="toggle-month" data-month="' + esc(g.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">📁 ' + esc(g.label) + ' (' + g.books.length + ')</button>';
+    if (open) g.books.forEach(function (b) { h += renderBookChip(b, 'sub-chip'); });
+  });
+  plan.others.forEach(function (b) { h += renderBookChip(b, ''); });
+  return h;
 }
 function rangeLabel(range) {
   if (range === 'ALL') return '전체 단어';
@@ -1363,7 +1474,7 @@ function rangeLabel(range) {
 const SRS_INTERVALS = [0, 1, 3, 7, 14, 30]; /* level 0~5 → 맞히면 이 간격(일) 뒤 다시 복습 */
 const DAY_MS = 24 * 60 * 60 * 1000;
 const QUEST_DEFS = [
-  { key: 'words', ico: '⚡', title: '오늘 단어 10개 풀기', goal: 10, em: 3 },
+  { key: 'set', ico: '⚡', title: '오늘 단어 한 세트 풀기', goal: 1, em: 3 },
   { key: 'exam', ico: '✏️', title: '시험 1번 보기', goal: 1, em: 2 },
   { key: 'game', ico: '🎮', title: '미니게임 1판 하기', goal: 1, em: 2 }
 ];
@@ -1427,7 +1538,7 @@ function dateKey(d) {
   return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
 }
 function loadQuests() {
-  const fresh = { streak: { count: 0, lastDate: '' }, daily: { date: '', words: 0, exam: 0, game: 0, claimed: {} }, bestMatch: null, bestBlock: 0 };
+  const fresh = { streak: { count: 0, lastDate: '' }, daily: { date: '', set: 0, exam: 0, game: 0, claimed: {} }, bestMatch: null, bestBlock: 0 };
   try {
     const raw = JSON.parse(LS.getItem(KEY.quests) || 'null');
     if (raw && typeof raw === 'object') {
@@ -1437,11 +1548,11 @@ function loadQuests() {
       }
       if (raw.daily && typeof raw.daily === 'object') {
         fresh.daily.date = String(raw.daily.date || '');
-        fresh.daily.words = Math.max(0, Number(raw.daily.words) || 0);
+        fresh.daily.set = Math.max(0, Number(raw.daily.set) || 0);
         fresh.daily.exam = Math.max(0, Number(raw.daily.exam) || 0);
         fresh.daily.game = Math.max(0, Number(raw.daily.game) || 0);
         const c = raw.daily.claimed && typeof raw.daily.claimed === 'object' ? raw.daily.claimed : {};
-        fresh.daily.claimed = { words: !!c.words, exam: !!c.exam, game: !!c.game };
+        fresh.daily.claimed = { set: !!c.set, exam: !!c.exam, game: !!c.game };
       }
       fresh.bestMatch = Number(raw.bestMatch) > 0 ? Number(raw.bestMatch) : null;
       fresh.bestBlock = Math.max(0, Number(raw.bestBlock) || 0);
@@ -1454,10 +1565,10 @@ function persistQuests() { try { LS.setItem(KEY.quests, JSON.stringify(quests));
 function ensureDaily(save) {
   const t = dateKey();
   if (!quests.daily || quests.daily.date !== t) {
-    quests.daily = { date: t, words: 0, exam: 0, game: 0, claimed: { words: false, exam: false, game: false } };
+    quests.daily = { date: t, set: 0, exam: 0, game: 0, claimed: { set: false, exam: false, game: false } };
     if (save) persistQuests();
   }
-  if (!quests.daily.claimed) quests.daily.claimed = { words: false, exam: false, game: false };
+  if (!quests.daily.claimed) quests.daily.claimed = { set: false, exam: false, game: false };
   return quests.daily;
 }
 function questDef(key) {
@@ -1534,9 +1645,13 @@ function clozeParts(w) {
   return tryCloze(auto, word) || { before: auto, after: '' };
 }
 function openEdit(id) {
+  /* 단어 수정은 비밀번호로 잠긴 부모 설정 안에서만 연다 (아들이 일반 화면에서 직접 수정 불가) */
+  if (S.modal !== 'settings') return;
   const w = findWord(id);
   if (!w) return;
   S.editId = id;
+  S.pendingDelWord = null;
+  S.pendingDelBook = null;
   S.editDraft = {
     meaning: w.meaning,
     synonyms: (w.synonyms || []).join(', '),
@@ -1548,10 +1663,16 @@ function openEdit(id) {
   S.modal = 'edit';
   render();
 }
+function closeEditToSettings() {
+  S.editId = null;
+  S.editDraft = null;
+  S.modal = 'settings';
+  render();
+}
 function saveEdit() {
   const w = findWord(S.editId);
   const d = S.editDraft;
-  if (!w || !d) { S.modal = null; render(); return; }
+  if (!w || !d) { closeEditToSettings(); return; }
   const meaning = String(d.meaning || '').trim();
   if (meaning) w.meaning = meaning;
   w.synonyms = String(d.synonyms || '').split(/[,，\/·]/).map(function (x) { return x.trim(); }).filter(Boolean);
@@ -1560,7 +1681,8 @@ function saveEdit() {
   w.example = String(d.example || '').trim();
   w.exampleKo = String(d.exampleKo || '').trim();
   persistWord(w);
-  S.modal = null; S.editId = null; S.editDraft = null;
+  S.editId = null; S.editDraft = null;
+  S.modal = 'settings';
   render();
   toast('단어를 수정했어요 ✏️', 'ok');
 }
@@ -1656,15 +1778,15 @@ function wordExtraHTML(w, skipExample) {
 }
 function rangeChips(selected, act) {
   const boxN = wordsInRange('BOX').length;
-  const arr = [{ k: 'ALL', label: '전체 단어', n: words.length }, { k: 'DUE', label: '🔁 오늘의 복습', n: srsDueWords().length }];
-  bookList().forEach(function (b) {
-    arr.push({ k: 'BOOK:' + b, label: b, n: words.filter(function (w) { return w.book === b; }).length });
-  });
-  arr.push({ k: 'BOX', label: '🧨 자주 틀리는 단어', n: boxN });
-  return arr.map(function (r) {
-    return '<button type="button" class="chip ' + (selected === r.k ? 'on' : '') + '" data-act="' + act + '" data-range="' + esc(r.k) + '" ' +
-      (r.n === 0 ? 'disabled' : '') + '>' + esc(r.label) + ' (' + r.n + ')</button>';
-  }).join('');
+  const chip = function (value, label, n, cls) {
+    return '<button type="button" class="chip ' + (cls ? cls + ' ' : '') + (selected === value ? 'on' : '') + '" data-act="' + act + '" data-range="' + esc(value) + '" ' +
+      (n === 0 ? 'disabled' : '') + '>' + esc(label) + ' (' + n + ')</button>';
+  };
+  const countOf = function (b) { return words.filter(function (w) { return w.book === b; }).length; };
+  return chip('ALL', '전체 단어', words.length, '') +
+    chip('DUE', '🔁 오늘의 복습', srsDueWords().length, '') +
+    bookChipsHTML(function (b, cls) { return chip('BOOK:' + b, b, countOf(b), cls); }) +
+    chip('BOX', '🧨 자주 틀리는 단어', boxN, '');
 }
 
 /* =====================================================
@@ -1689,8 +1811,8 @@ function viewHomeCharCard() {
       '<div class="char-strip">' + strip + '</div>' +
       '<div class="char-progress"><i style="width:' + Math.round((owned / total) * 100) + '%"></i></div>' +
       '<p class="note">' + (owned >= total
-        ? '🏆 20종을 모두 모았어요! 정말 대단해요!'
-        : '시험 80점·만점, 5연속 정답, 상자 졸업 → 새 캐릭터! (에메랄드로도 소환)') + '</p>' +
+        ? '🏆 ' + total + '종을 모두 모았어요! 정말 대단해요!'
+        : '시험 90점(5문제 이상)·만점, 10연속 정답, 상자 졸업 → 새 캐릭터! (에메랄드로도 소환)') + '</p>' +
     '</section>';
 }
 
@@ -1703,13 +1825,13 @@ function viewChars() {
     '<div class="screen-head"><h2>👾 마크 캐릭터 도감</h2><span class="muted">' + owned + ' / ' + total + '</span></div>' +
     '<section class="mc-panel char-sum-panel">' +
       '<div class="char-progress"><i style="width:' + Math.round((owned / total) * 100) + '%"></i></div>' +
-      '<p class="lead">시험 <b>80점</b>·<b>만점</b>, <b>5연속 정답</b>, <b>크리퍼 상자 졸업</b>을 하면 새 캐릭터가 나타나요!<br>에메랄드·다이아몬드로도 소환할 수 있어요.</p>' +
+      '<p class="lead">시험 <b>90점</b>(5문제 이상)·<b>만점</b>, <b>10연속 정답</b>, <b>크리퍼 상자 졸업</b>을 하면 새 캐릭터가 나타나요!<br>에메랄드·다이아몬드로도 소환할 수 있어요.</p>' +
       '<div class="box-actions">' +
         '<button type="button" class="mc-btn green" data-act="char-gacha-em" ' + (allOwned || stats.emeralds < CHAR_GACHA_EM ? 'disabled' : '') + '>🎁 새 캐릭터 소환 (에메랄드 ' + CHAR_GACHA_EM + ')</button>' +
-        '<button type="button" class="mc-btn blue" data-act="char-gacha-di" ' + (allOwned || !rarePool.length || stats.diamonds < 1 ? 'disabled' : '') + '>💎 희귀 이상 확정 (다이아 1)</button>' +
+        '<button type="button" class="mc-btn blue" data-act="char-gacha-di" ' + (allOwned || !rarePool.length || stats.diamonds < CHAR_GACHA_DI ? 'disabled' : '') + '>💎 희귀 이상 확정 (다이아 ' + CHAR_GACHA_DI + ')</button>' +
       '</div>' +
       '<p class="note">' + (allOwned
-        ? '🏆 20종을 모두 모았어요! 정말 대단해요!'
+        ? '🏆 ' + total + '종을 모두 모았어요! 정말 대단해요!'
         : '💚 에메랄드 ' + (stats.emeralds || 0) + '개 · 💎 다이아몬드 ' + (stats.diamonds || 0) + '개 · 문제를 맞히면 에메랄드 1개를 받아요') + '</p>' +
     '</section>' +
     '<div class="char-grid">' + CHARS.map(viewCharCard).join('') + '</div>' +
@@ -1732,7 +1854,7 @@ function viewCharCard(c) {
         '<span class="char-active-badge">' + (isActive ? '⭐ 대표 캐릭터' : '대표로 장착') + '</span>' +
       '</button>';
   }
-  const cost = CHAR_COST[c.grade] || 4;
+  const cost = CHAR_COST[c.grade] || CHAR_COST.common;
   return '' +
     '<div class="char-card locked ' + c.grade + '">' +
       gradeTag +
@@ -1778,7 +1900,7 @@ function summonTargetChar(id) {
   const c = charById(id);
   if (!c) return;
   if (charState.owned[id]) { toast('이미 도감에 있어요!'); return; }
-  const cost = CHAR_COST[c.grade] || 4;
+  const cost = CHAR_COST[c.grade] || CHAR_COST.common;
   if (stats.emeralds < cost) { toast('에메랄드가 ' + (cost - stats.emeralds) + '개 더 필요해요 💚'); return; }
   stats.emeralds -= cost;
   persistStats();
@@ -1799,11 +1921,11 @@ function summonRandomChar() {
 function summonRarePlusChar() {
   const pool = CHARS.filter(function (c) { return !charState.owned[c.id] && c.grade !== 'common'; });
   if (!pool.length) { toast('희귀 이상 캐릭터를 모두 모았어요!'); return; }
-  if (stats.diamonds < 1) { toast('다이아몬드가 필요해요 💎'); return; }
-  stats.diamonds -= 1;
+  if (stats.diamonds < CHAR_GACHA_DI) { toast('다이아몬드가 ' + (CHAR_GACHA_DI - stats.diamonds) + '개 더 필요해요 💎'); return; }
+  stats.diamonds -= CHAR_GACHA_DI;
   persistStats();
   renderHeader();
-  grantChar(pickWeightedChar(pool), '다이아몬드로 불러냈어요! (희귀 이상)');
+  grantChar(pickWeightedChar(pool), '다이아몬드 ' + CHAR_GACHA_DI + '개로 불러냈어요! (희귀 이상)');
   render();
 }
 
@@ -1923,14 +2045,14 @@ function viewHome() {
    화면: 단어장
    ===================================================== */
 function viewWords() {
-  const books = bookList();
   const filter = S.wordFilter;
   const list = filter === 'ALL' ? words : words.filter(function (w) { return w.book === filter; });
-  const chips = ['<button type="button" class="chip ' + (filter === 'ALL' ? 'on' : '') + '" data-act="set-word-filter" data-book="ALL">전체 (' + words.length + ')</button>']
-    .concat(books.map(function (b) {
-      const n = words.filter(function (w) { return w.book === b; }).length;
-      return '<button type="button" class="chip ' + (filter === b ? 'on' : '') + '" data-act="set-word-filter" data-book="' + esc(b) + '">' + esc(b) + ' (' + n + ')</button>';
-    })).join('');
+  /* 단어 삭제는 일반 화면에서 빼고 부모 설정(⚙️) 안에서만 할 수 있어요 */
+  let chips = '<button type="button" class="chip ' + (filter === 'ALL' ? 'on' : '') + '" data-act="set-word-filter" data-book="ALL">전체 (' + words.length + ')</button>';
+  chips += bookChipsHTML(function (b, cls) {
+    const n = words.filter(function (w) { return w.book === b; }).length;
+    return '<button type="button" class="chip ' + (cls ? cls + ' ' : '') + (filter === b ? 'on' : '') + '" data-act="set-word-filter" data-book="' + esc(b) + '">' + esc(b) + ' (' + n + ')</button>';
+  });
   const cards = list.map(viewWordCard).join('');
   return '' +
     '<div class="screen-head"><h2>📖 내 단어장</h2><span class="muted">' + list.length + '개</span>' +
@@ -1943,7 +2065,6 @@ function viewWords() {
 
 function viewWordCard(w) {
   const inBox = w.wrongCount > 0 && !w.mastered;
-  const pending = S.pendingDelete === w.id;
   return '' +
     '<article class="word-card mc-panel">' +
       '<div class="wc-top">' +
@@ -1964,11 +2085,6 @@ function viewWordCard(w) {
         (w.correctCount ? '<span class="tag ok">⭕ ' + w.correctCount + '번 맞힘</span>' : '') +
         '<span class="wc-actions">' +
           ttsIconBtn(w.word) +
-          '<button type="button" class="mini-btn" data-act="open-edit" data-id="' + esc(w.id) + '" aria-label="단어 수정">✏️</button>' +
-          (pending
-            ? '<button type="button" class="mini-btn red" data-act="do-delete" data-id="' + esc(w.id) + '">정말 삭제?</button>' +
-              '<button type="button" class="mini-btn" data-act="cancel-delete">취소</button>'
-            : '<button type="button" class="mini-btn" data-act="ask-delete" data-id="' + esc(w.id) + '" aria-label="이 단어 삭제">🗑</button>') +
         '</span>' +
       '</div>' +
     '</article>';
@@ -2174,7 +2290,7 @@ function blinkJudge(ok) {
     b.results.push({ id: w.id, ok: false });
   }
   srsMark(w.id, ok);
-  dailyAdd('words', 1);
+  touchStreak();
   noteAnswerStreak(ok);
   b.phase = 'feedback';
   b.judgedOk = !!ok;
@@ -2190,7 +2306,7 @@ function blinkNext() {
   b.unmatched = false;
   b.heard = '';
   b.recognized = '';
-  if (b.idx >= b.queue.length) { b.phase = 'done'; render(); return; }
+  if (b.idx >= b.queue.length) { b.phase = 'done'; dailyAdd('set', 1); render(); return; }
   b.phase = 'question';
   render();
   scheduleAutoReveal();
@@ -2640,7 +2756,7 @@ function settleExam(w, ok, xp, em, extra) {
     if (e.wrongIds.indexOf(w.id) < 0) e.wrongIds.push(w.id);
   }
   srsMark(w.id, ok);
-  dailyAdd('words', 1);
+  touchStreak();
   noteAnswerStreak(ok);
   e.result = Object.assign({ raw: '', ok: ok, skipped: false, caseDiff: false, xp: xp, em: em, hint: 0 }, extra || {});
   e.phase = 'feedback';
@@ -2681,15 +2797,17 @@ function examNext() {
     e.phase = 'done';
     const total = e.queue.length;
     dailyAdd('exam', 1);
+    dailyAdd('set', 1); /* 한 세트(시험 1회) 끝까지 완주 */
     if (e.wrongIds.length === 0 && total >= 3) {
       e.diGained = 1;
       grantReward(0, 0, 1);
       setTimeout(function () { toast('💎 완벽해요! 다이아몬드 +1', 'gold'); }, 350);
     }
-    if (total >= 3) {
+    /* 캐릭터 자동 획득: 5문제 이상일 때만, 90점 이상이면 새 캐릭터 */
+    if (total >= 5) {
       const rate = e.correct / total;
       if (rate >= 1 && !e.hintsUsed) unlockRandomChar('시험 만점!');
-      else if (rate >= 0.8) unlockRandomChar('시험 ' + Math.round(rate * 100) + '점 돌파!');
+      else if (rate >= 0.9) unlockRandomChar('시험 ' + Math.round(rate * 100) + '점 돌파!');
     }
     render();
     return;
@@ -3215,6 +3333,8 @@ function openSettingsGate() {
   S.syncMsg = '';
   S.pwChangeMsg = '';
   S.showGas = false;
+  S.pendingDelWord = null;
+  S.pendingDelBook = null;
   S.modal = 'pw';
   render();
 }
@@ -3239,6 +3359,8 @@ function closeSettings() {
   S.syncMsg = '';
   S.pwChangeMsg = '';
   S.showGas = false;
+  S.pendingDelWord = null;
+  S.pendingDelBook = null;
   render();
 }
 function changeParentPw() {
@@ -3477,6 +3599,53 @@ function pwModalHTML() {
     '</div>';
 }
 
+/* 부모 설정 안 '🗑️ 단어/세트 관리' 영역 (아들은 일반 화면에서 단어를 지울 수 없음) */
+function manageSectionHTML() {
+  const books = bookList();
+  const setsHtml = books.length
+    ? '<ul class="manage-list">' + books.map(function (b) {
+        const n = words.filter(function (w) { return w.book === b; }).length;
+        const asking = S.pendingDelBook === b;
+        return '<li><b>' + esc(b) + '</b><span class="muted">' + n + '개</span>' +
+          (asking
+            ? '<button type="button" class="mini-btn red" data-act="pm-del-book-yes" data-book="' + esc(b) + '">정말 삭제?</button>' +
+              '<button type="button" class="mini-btn" data-act="pm-del-cancel">취소</button>'
+            : '<button type="button" class="mini-btn" data-act="pm-del-book" data-book="' + esc(b) + '">🗑 세트 삭제</button>') +
+          '</li>';
+      }).join('') + '</ul>'
+    : '<p class="muted" style="margin:0">단어 세트가 없어요.</p>';
+  const wordRows = words.slice().sort(function (a, b) {
+    return String(a.book).localeCompare(String(b.book)) || String(a.word).localeCompare(String(b.word));
+  });
+  const wordsHtml = wordRows.length
+    ? '<div class="manage-words">' + wordRows.map(function (w) {
+        const asking = S.pendingDelWord === w.id;
+        return '<div class="manage-word"><span class="mw-text"><b>' + esc(w.word) + '</b> ' + esc(w.meaning) + ' <em>' + esc(w.book) + '</em></span>' +
+          '<button type="button" class="mini-btn" data-act="pm-edit-word" data-id="' + esc(w.id) + '" aria-label="' + esc(w.word) + ' 수정">✏️ 수정</button>' +
+          (asking
+            ? '<button type="button" class="mini-btn red" data-act="pm-del-word-yes" data-id="' + esc(w.id) + '">정말 삭제?</button>' +
+              '<button type="button" class="mini-btn" data-act="pm-del-cancel">취소</button>'
+            : '<button type="button" class="mini-btn" data-act="pm-del-word" data-id="' + esc(w.id) + '" aria-label="' + esc(w.word) + ' 삭제">🗑</button>') +
+          '</div>';
+      }).join('') + '</div>'
+    : '<p class="muted" style="margin:0">단어가 없어요.</p>';
+  return '' +
+    '<section class="set-sec" id="manageSec">' +
+      '<h3>📝 단어 수정 · 삭제 관리</h3>' +
+      '<p class="note">아들이 단어를 수정하거나 지울 수 없도록, 단어·세트 수정과 삭제는 여기 <b>부모 설정</b>에서만 할 수 있어요. <b>정말 삭제?</b>를 한 번 더 눌러야 지워져요.</p>' +
+      '<div class="field-lbl">📚 단어장 세트 삭제</div>' +
+      setsHtml +
+      '<div class="field-lbl">📝 단어 수정 · 삭제 (' + words.length + '개)</div>' +
+      wordsHtml +
+    '</section>';
+}
+function afterWordsChanged() {
+  if (S.wordFilter !== 'ALL' && !words.some(function (w) { return w.book === S.wordFilter; })) S.wordFilter = 'ALL';
+  S.pendingDelete = null;
+  S.pendingDelWord = null;
+  S.pendingDelBook = null;
+}
+
 function settingsModalHTML() {
   const url = String(settings.sheetUrl || '');
   const syncAt = Number(settings.sheetSyncedAt) || 0;
@@ -3539,6 +3708,7 @@ function settingsModalHTML() {
             '<div class="err-text' + (pcm.indexOf('✅') === 0 ? ' ok' : '') + '" id="pwChangeMsg">' + esc(pcm) + '</div>' +
             '<button type="button" class="mc-btn green" data-act="change-pw" id="btnChangePw">🔑 비밀번호 변경</button>' +
           '</section>' +
+          manageSectionHTML() +
         '</div>' +
         '<div class="modal-foot">' +
           '<button type="button" class="mc-btn" data-act="close-settings">닫기</button>' +
@@ -3630,7 +3800,6 @@ function goScreen(screen) {
     S.block = null;
   }
   S.screen = screen;
-  if (screen === 'words') S.pendingDelete = null;
   render();
   try { window.scrollTo({ top: 0 }); } catch (e) {}
 }
@@ -3671,9 +3840,11 @@ document.addEventListener('click', function (ev) {
     }
     case 'home-games': goScreen('games'); break;
     case 'quest-claim': claimQuest(el.getAttribute('data-key')); break;
+    /* 단어 수정은 부모 설정 안에서만 (openEdit가 S.modal === 'settings'를 확인) */
     case 'open-edit': openEdit(el.getAttribute('data-id')); break;
-    case 'close-edit': S.modal = null; S.editId = null; S.editDraft = null; render(); break;
-    case 'close-edit-bg': if (ev.target === el) { S.modal = null; S.editId = null; S.editDraft = null; render(); } break;
+    case 'pm-edit-word': openEdit(el.getAttribute('data-id')); break;
+    case 'close-edit': closeEditToSettings(); break;
+    case 'close-edit-bg': if (ev.target === el) closeEditToSettings(); break;
     case 'save-edit': saveEdit(); break;
     case 'match-start': startMatchGame(); break;
     case 'match-flip': matchFlip(Number(el.getAttribute('data-i'))); break;
@@ -3707,17 +3878,36 @@ document.addEventListener('click', function (ev) {
     case 'close-import': S.modal = null; render(); break;
     case 'close-import-bg': if (ev.target === el) { S.modal = null; render(); } break;
     case 'do-import': doImport(); break;
-    case 'set-word-filter': S.wordFilter = el.getAttribute('data-book') || 'ALL'; S.pendingDelete = null; render(); break;
-    case 'ask-delete': S.pendingDelete = el.getAttribute('data-id'); render(); break;
-    case 'cancel-delete': S.pendingDelete = null; render(); break;
-    case 'do-delete': {
+    case 'set-word-filter': S.wordFilter = el.getAttribute('data-book') || 'ALL'; render(); break;
+    case 'toggle-month': {
+      const mk = el.getAttribute('data-month') || '';
+      if (mk) { S.openMonths[mk] = !S.openMonths[mk]; render(); }
+      break;
+    }
+    /* 단어·세트 삭제는 부모 설정 안에서만 (아들이 일반 화면에서 지울 수 없음) */
+    case 'pm-del-word': S.pendingDelWord = el.getAttribute('data-id'); S.pendingDelBook = null; renderModal(); break;
+    case 'pm-del-book': S.pendingDelBook = el.getAttribute('data-book'); S.pendingDelWord = null; renderModal(); break;
+    case 'pm-del-cancel': S.pendingDelWord = null; S.pendingDelBook = null; renderModal(); break;
+    case 'pm-del-word-yes': {
       const id = el.getAttribute('data-id');
-      if (findWord(id)) {
+      const w = findWord(id);
+      if (w) {
         removeWordById(id);
-        S.pendingDelete = null;
-        render();
-        toast('단어를 지웠어요');
+        afterWordsChanged();
+        toast('🗑 단어 ' + w.word + ' 삭제했어요');
       }
+      render();
+      break;
+    }
+    case 'pm-del-book-yes': {
+      const b = el.getAttribute('data-book');
+      let cnt = 0;
+      words.slice().forEach(function (w) {
+        if (w.book === b) { removeWordById(w.id); cnt++; }
+      });
+      afterWordsChanged();
+      if (cnt) toast('🗑 ' + b + ' 세트(' + cnt + '개 단어) 삭제했어요');
+      render();
       break;
     }
     case 'speak': speakWord(el.getAttribute('data-word')); break;
@@ -3825,6 +4015,7 @@ document.addEventListener('keydown', function (ev) {
   }
   if (ev.key === 'Escape' && S.modal) {
     if (S.modal === 'settings' || S.modal === 'pw') { closeSettings(); return; }
+    if (S.modal === 'edit') { closeEditToSettings(); return; }
     S.modal = null; render(); return;
   }
   if (ev.key !== 'Enter') return;
