@@ -1807,6 +1807,7 @@ const KEY = {
   srs: 'mc_vocab_srs',
   quests: 'mc_vocab_quests',
   importedSheets: 'mc_imported_sheets',
+  sheetRows: 'mc_sheet_rows',
   logs: 'mc_vocab_logs',
   sync: 'mc_vocab_sync',
   goal: 'mc_vocab_goal',
@@ -1883,259 +1884,319 @@ function themeSectionHTML() {
 /* =====================================================
    구글 시트 자동 연동 — Apps Script 코드 (doGet + doPost 폰↔패드 월별 동기화)
    ===================================================== */
+const GAS_VERSION = 2; /* 아래 스크립트의 SCRIPT_VERSION과 같은 번호 */
 const GAS_VOCAB_CODE = [
-  '// ============================================================',
-  '// 마인크래프트 영단어 앱 — 구글 시트 단어 + 폰↔패드 월별 자동 동기화 스크립트',
-  '// 1. 기존 구글 시트 상단 [확장 프로그램] → [Apps Script]',
-  '// 2. 기존 코드를 모두 지우고 아래 코드를 그대로 붙여넣기 → 저장(Ctrl+S)',
-  '// 3. 오른쪽 위 [배포] → [새 배포] (또는 [배포 관리] → 새 버전)',
-  '//    - 유형: 웹 앱 / 다음 사용자로 실행: 나 / 액세스 권한: 모든 사용자',
-  '// ============================================================',
-  '',
-  'var STATE_SHEET_NAME = \'_상태_동기화\';',
-  'var LOG_SHEET_PREFIX = \'_기록_\';',
-  '',
-  'function jsonOut_(obj) {',
-  '  return ContentService',
-  '    .createTextOutput(JSON.stringify(obj))',
-  '    .setMimeType(ContentService.MimeType.JSON);',
-  '}',
-  '',
-  'function normHeader_(v) {',
-  '  return String(v || \'\').replace(/\\s+/g, \'\').toLowerCase();',
-  '}',
-  '',
-  'function mapCol_(headers, candidates) {',
-  '  for (var i = 0; i < headers.length; i++) {',
-  '    var h = normHeader_(headers[i]);',
-  '    if (!h) continue;',
-  '    for (var j = 0; j < candidates.length; j++) {',
-  '      if (h === candidates[j]) return i;',
-  '    }',
-  '  }',
-  '  return -1;',
-  '}',
-  '',
-  'function getOrCreateSheet_(ss, name, headers) {',
-  '  var sh = ss.getSheetByName(name);',
-  '  if (!sh) {',
-  '    sh = ss.insertSheet(name);',
-  '    if (headers && headers.length) {',
-  '      sh.appendRow(headers);',
-  '      sh.setFrozenRows(1);',
-  '    }',
-  '  } else if (headers && headers.length && sh.getLastRow() === 0) {',
-  '    sh.appendRow(headers);',
-  '    sh.setFrozenRows(1);',
-  '  }',
-  '  return sh;',
-  '}',
-  '',
-  'function readState_(ss) {',
-  '  var sh = ss.getSheetByName(STATE_SHEET_NAME);',
-  '  if (!sh || sh.getLastRow() < 2) return null;',
-  '  var raw = sh.getRange(2, 1).getValue();',
-  '  if (!raw) return null;',
-  '  try {',
-  '    return JSON.parse(String(raw));',
-  '  } catch (err) {',
-  '    return null;',
-  '  }',
-  '}',
-  '',
-  'function readLogs_(ss) {',
-  '  var logs = [];',
-  '  var sheets = ss.getSheets();',
-  '  for (var s = 0; s < sheets.length; s++) {',
-  '    var sh = sheets[s];',
-  '    var name = sh.getName();',
-  '    if (name.indexOf(LOG_SHEET_PREFIX) !== 0) continue;',
-  '    var lastRow = sh.getLastRow();',
-  '    if (lastRow < 2) continue;',
-  '    var values = sh.getRange(2, 1, lastRow - 1, 12).getValues();',
-  '    for (var r = 0; r < values.length; r++) {',
-  '      var row = values[r];',
-  '      if (!row[0]) continue;',
-  '      var detailJson = row[11];',
-  '      if (detailJson) {',
-  '        try {',
-  '          logs.push(JSON.parse(String(detailJson)));',
-  '          continue;',
-  '        } catch (err) {}',
-  '      }',
-  '      var wrong = [];',
-  '      try { wrong = row[10] ? JSON.parse(String(row[10])) : []; } catch (err2) {}',
-  '      logs.push({',
-  '        id: String(row[0]),',
-  '        date: String(row[1] || \'\'),',
-  '        time: String(row[2] || \'\'),',
-  '        type: String(row[3] || \'exam\'),',
-  '        book: String(row[4] || \'\'),',
-  '        modeName: String(row[5] || \'\'),',
-  '        score: Number(row[6] || 0),',
-  '        correct: Number(row[7] || 0),',
-  '        total: Number(row[8] || 0),',
-  '        hintsUsed: Number(row[9] || 0),',
-  '        wrong: wrong',
-  '      });',
-  '    }',
-  '  }',
-  '  return logs;',
-  '}',
-  '',
-  'function readVocabSheets_(ss) {',
-  '  var result = [];',
-  '  var allSheets = ss.getSheets();',
-  '  for (var s = 0; s < allSheets.length; s++) {',
-  '    var sh = allSheets[s];',
-  '    var name = sh.getName();',
-  '    if (name.indexOf(\'_\') === 0) continue; // _상태_동기화, _기록_YYYY-MM 등은 단어장에서 제외',
-  '',
-  '    var values = sh.getDataRange().getValues();',
-  '    if (!values || values.length < 2) continue;',
-  '',
-  '    var headers = values[0];',
-  '    var cUnit = mapCol_(headers, [\'단원\', \'단원명\', \'unit\']);',
-  '    var cWord = mapCol_(headers, [\'단어\', \'영어단어\', \'영어\', \'word\']);',
-  '    var cMean = mapCol_(headers, [\'단어뜻\', \'뜻\', \'한글뜻\', \'의미\', \'meaning\']);',
-  '    var cEngM = mapCol_(headers, [\'영어로단어뜻\', \'영영뜻\', \'영영풀이\', \'영어뜻\', \'engmeaning\']);',
-  '    var cEx   = mapCol_(headers, [\'예문\', \'예시문\', \'example\']);',
-  '    var cExKo = mapCol_(headers, [\'해석\', \'예문해석\', \'한글해석\', \'exampleko\']);',
-  '    var cPron = mapCol_(headers, [\'발음\', \'발음기호\', \'ipa\', \'pron\']);',
-  '',
-  '    if (cWord < 0 || cMean < 0) continue;',
-  '',
-  '    var rows = [];',
-  '    for (var r = 1; r < values.length; r++) {',
-  '      var row = values[r];',
-  '      var w = String(row[cWord] || \'\').trim();',
-  '      var m = String(row[cMean] || \'\').trim();',
-  '      if (!w || !m) continue;',
-  '      rows.push({',
-  '        unit: cUnit >= 0 ? String(row[cUnit] || \'\').trim() : \'\',',
-  '        word: w,',
-  '        meaning: m,',
-  '        engMeaning: cEngM >= 0 ? String(row[cEngM] || \'\').trim() : \'\',',
-  '        example: cEx >= 0 ? String(row[cEx] || \'\').trim() : \'\',',
-  '        exampleKo: cExKo >= 0 ? String(row[cExKo] || \'\').trim() : \'\',',
-  '        pron: cPron >= 0 ? String(row[cPron] || \'\').trim() : \'\'',
-  '      });',
-  '    }',
-  '    if (rows.length > 0) {',
-  '      result.push({ name: name, rows: rows });',
-  '    }',
-  '  }',
-  '  return result;',
-  '}',
-  '',
-  'function doGet(e) {',
-  '  var ss = SpreadsheetApp.getActiveSpreadsheet();',
-  '  return jsonOut_({',
-  '    ok: true,',
-  '    sheets: readVocabSheets_(ss),',
-  '    state: readState_(ss),',
-  '    logs: readLogs_(ss),',
-  '    serverTime: new Date().toISOString()',
-  '  });',
-  '}',
-  '',
-  'function doPost(e) {',
-  '  var lock = LockService.getScriptLock();',
-  '  lock.waitLock(15000);',
-  '  try {',
-  '    var body = {};',
-  '    if (e && e.postData && e.postData.contents) {',
-  '      body = JSON.parse(e.postData.contents);',
-  '    }',
-  '    if (!body || body.action !== \'sync_push\') {',
-  '      return jsonOut_({ ok: false, error: \'unknown_action\' });',
-  '    }',
-  '',
-  '    var ss = SpreadsheetApp.getActiveSpreadsheet();',
-  '',
-  '    // 1) 상태 저장 (_상태_동기화 시트 자동 생성)',
-  '    if (body.state) {',
-  '      var stSh = getOrCreateSheet_(ss, STATE_SHEET_NAME, [\'state_json\', \'updated_at\']);',
-  '      var existing = readState_(ss);',
-  '      var incoming = body.state;',
-  '      var keepIncoming = !existing || Number(incoming.updatedAt || 0) >= Number(existing.updatedAt || 0);',
-  '      if (keepIncoming) {',
-  '        stSh.getRange(2, 1, 1, 2).setValues([[JSON.stringify(incoming), new Date().toISOString()]]);',
-  '      }',
-  '    }',
-  '',
-  '    // 2) 월별 학습 기록 저장 (_기록_YYYY-MM 시트 자동 생성)',
-  '    var newLogs = Array.isArray(body.newLogs) ? body.newLogs : [];',
-  '    var byMonth = {};',
-  '    for (var i = 0; i < newLogs.length; i++) {',
-  '      var lg = newLogs[i];',
-  '      if (!lg || !lg.id) continue;',
-  '      var ym = String(lg.date || \'\').slice(0, 7);',
-  '      if (!/^\\d{4}-\\d{2}$/.test(ym)) {',
-  '        ym = Utilities.formatDate(new Date(), \'Asia/Seoul\', \'yyyy-MM\');',
-  '      }',
-  '      if (!byMonth[ym]) byMonth[ym] = [];',
-  '      byMonth[ym].push(lg);',
-  '    }',
-  '',
-  '    var addedCount = 0;',
-  '    var logHeaders = [\'로그ID\', \'날짜\', \'시각\', \'유형\', \'세트\', \'방식\', \'점수\', \'맞힘\', \'전체\', \'힌트\', \'틀린단어JSON\', \'상세JSON\'];',
-  '    var months = Object.keys(byMonth);',
-  '    for (var m = 0; m < months.length; m++) {',
-  '      var monthKey = months[m];',
-  '      var shName = LOG_SHEET_PREFIX + monthKey;',
-  '      var logSh = getOrCreateSheet_(ss, shName, logHeaders);',
-  '',
-  '      var existingIds = {};',
-  '      var lastR = logSh.getLastRow();',
-  '      if (lastR >= 2) {',
-  '        var idVals = logSh.getRange(2, 1, lastR - 1, 1).getValues();',
-  '        for (var k = 0; k < idVals.length; k++) {',
-  '          if (idVals[k][0]) existingIds[String(idVals[k][0])] = true;',
-  '        }',
-  '      }',
-  '',
-  '      var toAppend = [];',
-  '      var list = byMonth[monthKey];',
-  '      for (var j = 0; j < list.length; j++) {',
-  '        var item = list[j];',
-  '        var lid = String(item.id);',
-  '        if (existingIds[lid]) continue;',
-  '        existingIds[lid] = true;',
-  '        toAppend.push([',
-  '          lid,',
-  '          String(item.date || \'\'),',
-  '          String(item.time || \'\'),',
-  '          String(item.type || \'\'),',
-  '          String(item.book || \'\'),',
-  '          String(item.modeName || item.gameName || \'\'),',
-  '          Number(item.score != null ? item.score : (item.success ? 100 : 0)),',
-  '          Number(item.correct != null ? item.correct : 0),',
-  '          Number(item.total != null ? item.total : 0),',
-  '          Number(item.hintsUsed || 0),',
-  '          JSON.stringify(item.wrong || []),',
-  '          JSON.stringify(item)',
-  '        ]);',
-  '      }',
-  '      if (toAppend.length > 0) {',
-  '        logSh.getRange(logSh.getLastRow() + 1, 1, toAppend.length, 12).setValues(toAppend);',
-  '        addedCount += toAppend.length;',
-  '      }',
-  '    }',
-  '',
-  '    return jsonOut_({',
-  '      ok: true,',
-  '      addedLogs: addedCount,',
-  '      state: readState_(ss),',
-  '      logs: readLogs_(ss)',
-  '    });',
-  '  } catch (err) {',
-  '    return jsonOut_({ ok: false, error: String(err) });',
-  '  } finally {',
-  '    lock.releaseLock();',
-  '  }',
-  '}',
-  ''
+  "// ============================================================",
+  "// 마인크래프트 영단어 앱 — 구글 시트 단어 + 폰↔패드 월별 자동 동기화 스크립트",
+  "// 1. 기존 구글 시트 상단 [확장 프로그램] → [Apps Script]",
+  "// 2. 기존 코드를 모두 지우고 아래 코드를 그대로 붙여넣기 → 저장(Ctrl+S)",
+  "// 3. 처음이면: 오른쪽 위 [배포] → [새 배포]",
+  "//    - 유형: 웹 앱 / 다음 사용자로 실행: 나 / 액세스 권한: 모든 사용자",
+  "//    이미 배포했다면: [배포] → [배포 관리] → ✏️ → 버전 '새 버전' → [배포] (주소가 그대로예요)",
+  "// ============================================================",
+  "",
+  "var STATE_SHEET_NAME = '_상태_동기화';",
+  "var LOG_SHEET_PREFIX = '_기록_';",
+  "var SCRIPT_VERSION = 2;       // 앱이 '예전 스크립트'인지 알아보는 번호",
+  "var CELL_LIMIT = 45000;       // 구글 시트는 한 칸에 5만 글자까지만 저장돼요",
+  "var MAX_LOGS = 600;           // 앱에 돌려주는 최근 기록 수 (시트에는 모두 남아요)",
+  "var NOT_BOUND_MSG = '시트에 연결되지 않은 스크립트예요. 구글 시트를 열고 [확장 프로그램 → Apps Script]에서 코드를 붙여넣은 뒤 배포해 주세요.';",
+  "",
+  "function jsonOut_(obj) {",
+  "  return ContentService",
+  "    .createTextOutput(JSON.stringify(obj))",
+  "    .setMimeType(ContentService.MimeType.JSON);",
+  "}",
+  "",
+  "function normHeader_(v) {",
+  "  return String(v || '').replace(/\\s+/g, '').toLowerCase();",
+  "}",
+  "",
+  "function mapCol_(headers, candidates) {",
+  "  for (var i = 0; i < headers.length; i++) {",
+  "    var h = normHeader_(headers[i]);",
+  "    if (!h) continue;",
+  "    for (var j = 0; j < candidates.length; j++) {",
+  "      if (h === candidates[j]) return i;",
+  "    }",
+  "  }",
+  "  return -1;",
+  "}",
+  "",
+  "function getOrCreateSheet_(ss, name, headers) {",
+  "  var sh = ss.getSheetByName(name);",
+  "  if (!sh) {",
+  "    sh = ss.insertSheet(name);",
+  "    if (headers && headers.length) {",
+  "      sh.appendRow(headers);",
+  "      sh.setFrozenRows(1);",
+  "    }",
+  "  } else if (headers && headers.length && sh.getLastRow() === 0) {",
+  "    sh.appendRow(headers);",
+  "    sh.setFrozenRows(1);",
+  "  }",
+  "  return sh;",
+  "}",
+  "",
+  "function readState_(ss) {",
+  "  var sh = ss.getSheetByName(STATE_SHEET_NAME);",
+  "  if (!sh || sh.getLastRow() < 2) return null;",
+  "  var raw = String(sh.getRange(2, 1).getValue() || '');",
+  "  if (!raw) return null;",
+  "  // 한 칸에 다 못 넣은 나머지는 C열부터 '#'을 앞에 붙여 이어서 저장돼 있어요",
+  "  var lastCol = sh.getLastColumn();",
+  "  if (lastCol >= 3) {",
+  "    var more = sh.getRange(2, 3, 1, lastCol - 2).getValues()[0];",
+  "    for (var i = 0; i < more.length; i++) {",
+  "      var part = String(more[i] || '');",
+  "      if (part.charAt(0) !== '#') break;",
+  "      raw += part.slice(1);",
+  "    }",
+  "  }",
+  "  try {",
+  "    return JSON.parse(raw);",
+  "  } catch (err) {",
+  "    return null;",
+  "  }",
+  "}",
+  "",
+  "function writeState_(sh, state) {",
+  "  var json = JSON.stringify(state);",
+  "  var row = [json.slice(0, CELL_LIMIT), new Date().toISOString()];",
+  "  for (var p = CELL_LIMIT; p < json.length; p += CELL_LIMIT) row.push('#' + json.slice(p, p + CELL_LIMIT));",
+  "  var width = Math.max(row.length, sh.getLastColumn());",
+  "  while (row.length < width) row.push(''); // 예전에 길게 저장된 나머지 칸 비우기",
+  "  if (sh.getMaxColumns() < width) sh.insertColumnsAfter(sh.getMaxColumns(), width - sh.getMaxColumns());",
+  "  sh.getRange(2, 1, 1, width).setValues([row]);",
+  "}",
+  "",
+  "// 너무 긴 내용 하나 때문에 전체 저장이 멈추지 않게, 한 칸에 못 넣는 글은 비워 둡니다",
+  "function fitCell_(text) {",
+  "  return text.length > CELL_LIMIT ? '' : text;",
+  "}",
+  "",
+  "function readLogs_(ss) {",
+  "  var logs = [];",
+  "  var sheets = ss.getSheets();",
+  "  for (var s = 0; s < sheets.length; s++) {",
+  "    var sh = sheets[s];",
+  "    var name = sh.getName();",
+  "    if (name.indexOf(LOG_SHEET_PREFIX) !== 0) continue;",
+  "    var lastRow = sh.getLastRow();",
+  "    if (lastRow < 2) continue;",
+  "    var values = sh.getRange(2, 1, lastRow - 1, 12).getValues();",
+  "    for (var r = 0; r < values.length; r++) {",
+  "      var row = values[r];",
+  "      if (!row[0]) continue;",
+  "      var detailJson = row[11];",
+  "      if (detailJson) {",
+  "        try {",
+  "          logs.push(JSON.parse(String(detailJson)));",
+  "          continue;",
+  "        } catch (err) {}",
+  "      }",
+  "      var wrong = [];",
+  "      try { wrong = row[10] ? JSON.parse(String(row[10])) : []; } catch (err2) {}",
+  "      logs.push({",
+  "        id: String(row[0]),",
+  "        date: String(row[1] || ''),",
+  "        time: String(row[2] || ''),",
+  "        type: String(row[3] || 'exam'),",
+  "        book: String(row[4] || ''),",
+  "        modeName: String(row[5] || ''),",
+  "        score: Number(row[6] || 0),",
+  "        correct: Number(row[7] || 0),",
+  "        total: Number(row[8] || 0),",
+  "        hintsUsed: Number(row[9] || 0),",
+  "        wrong: wrong",
+  "      });",
+  "    }",
+  "  }",
+  "  logs.sort(function (a, b) {",
+  "    var x = String(a.date || '') + String(a.time || ''), y = String(b.date || '') + String(b.time || '');",
+  "    return x < y ? -1 : (x > y ? 1 : 0);",
+  "  });",
+  "  return logs.length > MAX_LOGS ? logs.slice(logs.length - MAX_LOGS) : logs;",
+  "}",
+  "",
+  "// 화면에 보이는 글자 그대로 읽기 (단원 '1-2'가 날짜로, 'true'가 TRUE로 바뀌는 것 방지)",
+  "function cellText_(raw, shown) {",
+  "  return String(typeof raw === 'boolean' ? raw : (shown == null ? '' : shown)).trim();",
+  "}",
+  "",
+  "function readVocabSheets_(ss, skipped) {",
+  "  var result = [];",
+  "  var allSheets = ss.getSheets();",
+  "  for (var s = 0; s < allSheets.length; s++) {",
+  "    var sh = allSheets[s];",
+  "    var name = sh.getName();",
+  "    if (name.indexOf('_') === 0) continue; // _상태_동기화, _기록_YYYY-MM 등은 단어장에서 제외",
+  "",
+  "    if (sh.getLastRow() < 1) continue; // 빈 탭",
+  "    var range = sh.getDataRange();",
+  "    var values = range.getValues();",
+  "    var shown = range.getDisplayValues();",
+  "",
+  "    var headers = shown[0];",
+  "    var cUnit = mapCol_(headers, ['단원', '단원명', 'unit']);",
+  "    var cWord = mapCol_(headers, ['단어', '영어단어', '영어', 'word']);",
+  "    var cMean = mapCol_(headers, ['단어뜻', '뜻', '한글뜻', '의미', 'meaning']);",
+  "    var cEngM = mapCol_(headers, ['영어로단어뜻', '영영뜻', '영영풀이', '영어뜻', 'engmeaning']);",
+  "    var cEx   = mapCol_(headers, ['예문', '예시문', 'example']);",
+  "    var cExKo = mapCol_(headers, ['해석', '예문해석', '한글해석', 'exampleko']);",
+  "    var cPron = mapCol_(headers, ['발음', '발음기호', 'ipa', 'pron']);",
+  "",
+  "    if (cWord < 0 || cMean < 0) {",
+  "      skipped.push({ name: name, reason: \"1행에 '\" + (cWord < 0 ? '단어' : '단어 뜻') + \"' 제목이 없어요\" });",
+  "      continue;",
+  "    }",
+  "",
+  "    var rows = [];",
+  "    for (var r = 1; r < values.length; r++) {",
+  "      var row = [];",
+  "      for (var c = 0; c < shown[r].length; c++) row.push(cellText_(values[r][c], shown[r][c]));",
+  "      var w = row[cWord];",
+  "      var m = row[cMean];",
+  "      if (!w || !m) continue;",
+  "      rows.push({",
+  "        unit: cUnit >= 0 ? row[cUnit] : '',",
+  "        word: w,",
+  "        meaning: m,",
+  "        engMeaning: cEngM >= 0 ? row[cEngM] : '',",
+  "        example: cEx >= 0 ? row[cEx] : '',",
+  "        exampleKo: cExKo >= 0 ? row[cExKo] : '',",
+  "        pron: cPron >= 0 ? row[cPron] : ''",
+  "      });",
+  "    }",
+  "    if (rows.length > 0) {",
+  "      result.push({ name: name, rows: rows });",
+  "    } else {",
+  "      skipped.push({ name: name, reason: '2행부터 단어와 단어 뜻이 둘 다 적힌 줄이 없어요' });",
+  "    }",
+  "  }",
+  "  return result;",
+  "}",
+  "",
+  "function doGet(e) {",
+  "  try {",
+  "    var ss = SpreadsheetApp.getActiveSpreadsheet();",
+  "    if (!ss) return jsonOut_({ ok: false, error: NOT_BOUND_MSG });",
+  "    var skipped = [];",
+  "    return jsonOut_({",
+  "      ok: true,",
+  "      version: SCRIPT_VERSION,",
+  "      sheets: readVocabSheets_(ss, skipped),",
+  "      skipped: skipped,",
+  "      state: readState_(ss),",
+  "      logs: readLogs_(ss),",
+  "      serverTime: new Date().toISOString()",
+  "    });",
+  "  } catch (err) {",
+  "    return jsonOut_({ ok: false, error: String(err) });",
+  "  }",
+  "}",
+  "",
+  "function doPost(e) {",
+  "  var lock = LockService.getScriptLock();",
+  "  try {",
+  "    lock.waitLock(15000);",
+  "    var body = {};",
+  "    if (e && e.postData && e.postData.contents) {",
+  "      body = JSON.parse(e.postData.contents);",
+  "    }",
+  "    if (!body || body.action !== 'sync_push') {",
+  "      return jsonOut_({ ok: false, error: 'unknown_action' });",
+  "    }",
+  "",
+  "    var ss = SpreadsheetApp.getActiveSpreadsheet();",
+  "    if (!ss) return jsonOut_({ ok: false, error: NOT_BOUND_MSG });",
+  "",
+  "    // 1) 상태 저장 (_상태_동기화 시트 자동 생성)",
+  "    if (body.state) {",
+  "      var stSh = getOrCreateSheet_(ss, STATE_SHEET_NAME, ['state_json', 'updated_at']);",
+  "      var existing = readState_(ss);",
+  "      var incoming = body.state;",
+  "      var keepIncoming = !existing || Number(incoming.updatedAt || 0) >= Number(existing.updatedAt || 0);",
+  "      if (keepIncoming) {",
+  "        writeState_(stSh, incoming);",
+  "      }",
+  "    }",
+  "",
+  "    // 2) 월별 학습 기록 저장 (_기록_YYYY-MM 시트 자동 생성)",
+  "    var newLogs = Array.isArray(body.newLogs) ? body.newLogs : [];",
+  "    var byMonth = {};",
+  "    for (var i = 0; i < newLogs.length; i++) {",
+  "      var lg = newLogs[i];",
+  "      if (!lg || !lg.id) continue;",
+  "      var ym = String(lg.date || '').slice(0, 7);",
+  "      if (!/^\\d{4}-\\d{2}$/.test(ym)) {",
+  "        ym = Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM');",
+  "      }",
+  "      if (!byMonth[ym]) byMonth[ym] = [];",
+  "      byMonth[ym].push(lg);",
+  "    }",
+  "",
+  "    var addedCount = 0;",
+  "    var logHeaders = ['로그ID', '날짜', '시각', '유형', '세트', '방식', '점수', '맞힘', '전체', '힌트', '틀린단어JSON', '상세JSON'];",
+  "    var months = Object.keys(byMonth);",
+  "    for (var m = 0; m < months.length; m++) {",
+  "      var monthKey = months[m];",
+  "      var shName = LOG_SHEET_PREFIX + monthKey;",
+  "      var logSh = getOrCreateSheet_(ss, shName, logHeaders);",
+  "",
+  "      var existingIds = {};",
+  "      var lastR = logSh.getLastRow();",
+  "      if (lastR >= 2) {",
+  "        var idVals = logSh.getRange(2, 1, lastR - 1, 1).getValues();",
+  "        for (var k = 0; k < idVals.length; k++) {",
+  "          if (idVals[k][0]) existingIds[String(idVals[k][0])] = true;",
+  "        }",
+  "      }",
+  "",
+  "      var toAppend = [];",
+  "      var list = byMonth[monthKey];",
+  "      for (var j = 0; j < list.length; j++) {",
+  "        var item = list[j];",
+  "        var lid = String(item.id);",
+  "        if (existingIds[lid]) continue;",
+  "        existingIds[lid] = true;",
+  "        toAppend.push([",
+  "          lid,",
+  "          String(item.date || ''),",
+  "          String(item.time || ''),",
+  "          String(item.type || ''),",
+  "          String(item.book || ''),",
+  "          String(item.modeName || item.gameName || ''),",
+  "          Number(item.score != null ? item.score : (item.success ? 100 : 0)),",
+  "          Number(item.correct != null ? item.correct : 0),",
+  "          Number(item.total != null ? item.total : 0),",
+  "          Number(item.hintsUsed || 0),",
+  "          fitCell_(JSON.stringify(item.wrong || [])),",
+  "          fitCell_(JSON.stringify(item))",
+  "        ]);",
+  "      }",
+  "      if (toAppend.length > 0) {",
+  "        var startRow = logSh.getLastRow() + 1;",
+  "        logSh.getRange(startRow, 1, toAppend.length, 6).setNumberFormat('@'); // 세트 이름 12.20이 숫자 12.2로 바뀌지 않게",
+  "        logSh.getRange(startRow, 1, toAppend.length, 12).setValues(toAppend);",
+  "        addedCount += toAppend.length;",
+  "      }",
+  "    }",
+  "",
+  "    return jsonOut_({",
+  "      ok: true,",
+  "      version: SCRIPT_VERSION,",
+  "      addedLogs: addedCount,",
+  "      state: readState_(ss),",
+  "      logs: readLogs_(ss)",
+  "    });",
+  "  } catch (err) {",
+  "    return jsonOut_({ ok: false, error: String(err) });",
+  "  } finally {",
+  "    lock.releaseLock();",
+  "  }",
+  "}",
+  ""
 ].join('\n');
 
 /* 내장 예문 사전 (초등 필수 영단어 15개의 예문 · 비슷한 단어) — 자동으로 단어를 채우는 데에는 더 이상 쓰지 않음 */
@@ -3155,6 +3216,7 @@ let words = [];
 let stats = { xp: 0, emeralds: 0, diamonds: 0, totalAnswered: 0, totalCorrect: 0 };
 let settings = { autoReveal: true, autoSec: 5, shuffle: true, blinkDir: 'ko2en', parentPw: DEFAULT_PARENT_PW, dailyGoal: 10, sheetUrl: DEFAULT_SHEET_URL, sheetSyncedAt: 0, theme: 'block' };
 let importedSheets = {};
+let sheetRows = {}; /* 이 기기가 시트에서 이미 반영한 줄: { 탭 이름: { 단어 id: 내용 지문 } } — 기기끼리 공유하지 않음 */
 let charState = { owned: {}, active: null, streak: 0, starter: false };
 let avatarState = { owned: {}, equipped: { hair: 'hair_basic', top: 'top_basic', bottom: 'bottom_basic', weapon: 'weapon_wood', shoes: 'shoes_basic' } };
 let studyData = { days: [] };
@@ -3166,6 +3228,7 @@ let logs = []; /* 아들이 시험 · 깜빡이 · 미니게임을 끝낼 때마
 let syncState = { deviceId: '', updatedAt: 0, serverUpdatedAt: 0, lastSyncAt: 0, lastPushAt: 0, pushedIds: [], lastError: '' };
 let syncReady = false;      /* loadAll() 중에는 변경 표시를 하지 않음 */
 let applyingRemote = false; /* 서버 상태를 반영하는 중에는 변경 표시를 하지 않음 */
+let lastAutoSyncAt = 0;
 let syncBusy = false, syncQueued = false, syncTimer = null;
 
 const S = {
@@ -3317,6 +3380,7 @@ function normalizeWord(raw) {
     unit: String(raw.unit || '').trim(),
     engMeaning: String(raw.engMeaning || '').trim(),
     book: String(raw.book || DEFAULT_BOOK).trim() || DEFAULT_BOOK,
+    books: Array.isArray(raw.books) ? raw.books.map(String).filter(Boolean) : [], /* 같은 단어가 들어 있는 다른 단어장(날짜 탭) */
     wrongCount: Math.max(0, Number(raw.wrongCount) || 0),
     correctCount: Math.max(0, Number(raw.correctCount) || 0),
     mastered: !!raw.mastered,
@@ -3333,6 +3397,17 @@ function sortWords() {
 function findWord(id) {
   for (let i = 0; i < words.length; i++) if (words[i].id === id) return words[i];
   return null;
+}
+/* 같은 단어가 여러 날짜 탭에 있으면 기록은 하나로 두고, 단어장에는 모두 보이게 한다 */
+function wordBooks(w) { return [w.book].concat(w.books || []); }
+function inBook(w, book) { return w.book === book || (w.books || []).indexOf(book) >= 0; }
+/* 세트에서 빼기. 다른 세트에도 있는 단어면 남기고, 마지막 세트였으면 지운다 */
+function removeWordFromBook(w, book) {
+  const rest = wordBooks(w).filter(function (b) { return b !== book; });
+  if (!rest.length) { removeWordById(w.id); return; }
+  w.book = rest[0];
+  w.books = rest.slice(1);
+  persistWord(w);
 }
 function persistWord(w) {
   LS.setItem(KEY.wordPrefix + w.id, JSON.stringify(w));
@@ -3369,6 +3444,14 @@ function loadImportedSheets() {
   } catch (e) { /* ignore broken */ }
   importedSheets = fresh;
 }
+function loadSheetRows() {
+  sheetRows = {};
+  try {
+    const raw = JSON.parse(LS.getItem(KEY.sheetRows) || 'null');
+    if (raw && typeof raw === 'object' && !Array.isArray(raw)) sheetRows = raw;
+  } catch (e) { /* ignore broken */ }
+}
+function persistSheetRows() { try { LS.setItem(KEY.sheetRows, JSON.stringify(sheetRows)); } catch (e) { /* ignore */ } }
 function persistImportedSheets() { try { LS.setItem(KEY.importedSheets, JSON.stringify(importedSheets)); } catch (e) { /* ignore */ } }
 
 /* =====================================================
@@ -3540,6 +3623,7 @@ function loadAll() {
   loadAvatar();
   /* 구글 시트에서 이미 가져온 날짜 시트 기록 (별개의 키) */
   loadImportedSheets();
+  loadSheetRows();
   /* 폰 ↔ 패드 동기화 상태 (웹용만, 별개의 키 mc_vocab_sync) */
   if (IS_WEB) loadSyncState();
 
@@ -3579,7 +3663,7 @@ function wordsInRange(range) {
   if (range === 'ALL' || !range) return words.slice();
   if (range.indexOf('BOOK:') === 0) {
     const book = range.slice(5);
-    return words.filter(function (w) { return w.book === book; });
+    return words.filter(function (w) { return inBook(w, book); });
   }
   return words.slice();
 }
@@ -3611,7 +3695,7 @@ function bookMonthInfo(b) {
 }
 function bookList() {
   const out = [];
-  words.forEach(function (w) { if (out.indexOf(w.book) < 0) out.push(w.book); });
+  words.forEach(function (w) { wordBooks(w).forEach(function (b) { if (out.indexOf(b) < 0) out.push(b); }); });
   const isDate = function (b) { return dateBookInfo(b) != null; };
   const dateBooks = out.filter(isDate).sort(function (a, b) { return dateBookSortNum(b) - dateBookSortNum(a) || String(b).localeCompare(String(a)); });
   const otherBooks = out.filter(function (b) { return !isDate(b); });
@@ -4287,7 +4371,7 @@ function rangeChips(selected, act) {
     return '<button type="button" class="chip ' + (cls ? cls + ' ' : '') + (selected === value ? 'on' : '') + '" data-act="' + act + '" data-range="' + esc(value) + '" ' +
       (n === 0 ? 'disabled' : '') + '>' + esc(label) + ' (' + n + ')</button>';
   };
-  const countOf = function (b) { return words.filter(function (w) { return w.book === b; }).length; };
+  const countOf = function (b) { return words.filter(function (w) { return inBook(w, b); }).length; };
   return chip('ALL', '전체 단어', words.length, '') +
     chip('DUE', '🔁 오늘의 복습', srsDueWords().length, '') +
     bookChipsHTML(function (b, cls) { return chip('BOOK:' + b, b, countOf(b), cls); }) +
@@ -4566,11 +4650,11 @@ function viewHome() {
    ===================================================== */
 function viewWords() {
   const filter = S.wordFilter;
-  const list = filter === 'ALL' ? words : words.filter(function (w) { return w.book === filter; });
+  const list = filter === 'ALL' ? words : words.filter(function (w) { return inBook(w, filter); });
   /* 단어 삭제는 일반 화면에서 빼고 부모 설정(⚙️) 안에서만 할 수 있어요 */
   let chips = '<button type="button" class="chip ' + (filter === 'ALL' ? 'on' : '') + '" data-act="set-word-filter" data-book="ALL">전체 (' + words.length + ')</button>';
   chips += bookChipsHTML(function (b, cls) {
-    const n = words.filter(function (w) { return w.book === b; }).length;
+    const n = words.filter(function (w) { return inBook(w, b); }).length;
     return '<button type="button" class="chip ' + (cls ? cls + ' ' : '') + (filter === b ? 'on' : '') + '" data-act="set-word-filter" data-book="' + esc(b) + '">' + esc(b) + ' (' + n + ')</button>';
   });
   const cards = list.map(viewWordCard).join('');
@@ -4601,7 +4685,7 @@ function viewWordCard(w) {
       (w.exampleKo ? '<div class="w-ex w-ex-ko">↳ ' + esc(w.exampleKo) + '</div>' : '') +
       (w.synonyms.length ? '<div class="wc-syn">🔁 비슷한 단어: ' + w.synonyms.map(esc).join(' · ') + '</div>' : '') +
       '<div class="wc-foot">' +
-        '<span class="tag book">📚 ' + esc(w.book) + '</span>' +
+        '<span class="tag book">📚 ' + esc(wordBooks(w).join(' · ')) + '</span>' +
         srsTag(w) +
         (w.correctCount ? '<span class="tag ok">⭕ ' + w.correctCount + '번 맞힘</span>' : '') +
         '<span class="wc-actions">' +
@@ -5818,7 +5902,7 @@ function viewBoxCard(w) {
       (w.exampleKo ? '<div class="w-ex w-ex-ko">↳ ' + esc(w.exampleKo) + '</div>' : '') +
       (w.synonyms.length ? '<div class="wc-syn">🔁 비슷한 단어: ' + w.synonyms.map(esc).join(' · ') + '</div>' : '') +
       '<div class="wc-foot">' +
-        '<span class="tag book">📚 ' + esc(w.book) + '</span>' +
+        '<span class="tag book">📚 ' + esc(wordBooks(w).join(' · ')) + '</span>' +
         '<span class="wc-actions">' +
           ttsIconBtn(w.word) +
           '<button type="button" class="mini-btn green" data-act="box-master" data-id="' + esc(w.id) + '">✅ 복습 완료</button>' +
@@ -6337,13 +6421,53 @@ function changeParentPw() {
   renderModal();
   toast('🔑 부모 비밀번호를 바꿨어요', 'ok');
 }
+/* 붙여넣은 주소를 정리한다. 배포 ID만 넣거나 계정 번호(/u/1/)가 섞여도 알아듣고, 다른 주소면 무엇이 틀렸는지 알려 준다 */
+function normalizeGasUrl(raw) {
+  const s = String(raw || '').replace(/[\s\u200b\ufeff]+/g, '');
+  if (!s) return { url: '', error: '먼저 구글 Apps Script 웹 앱 주소를 넣어 주세요.' };
+  if (/^AKfy[\w-]{20,}$/.test(s)) return { url: 'https://script.google.com/macros/s/' + s + '/exec', error: '' };
+  if (/docs\.google\.com\/spreadsheets|sheets\.new/i.test(s)) return { url: '', error: '❌ 이건 스프레드시트 주소예요. 시트의 확장 프로그램 → Apps Script → 배포에서 나온 웹 앱 URL(…/exec)을 넣어 주세요.' };
+  const m = s.match(/script\.google\.com\/(a\/macros\/[^\/]+|(?:a\/[^\/]+\/)?macros)(?:\/u\/\d+)?\/s\/([\w-]+)\/(exec|dev)/i);
+  if (m && m[3].toLowerCase() === 'dev') return { url: '', error: '❌ /dev 로 끝나는 주소는 만든 사람만 열 수 있는 시험용이에요. 배포 → 배포 관리에서 /exec 로 끝나는 웹 앱 URL을 복사해 주세요.' };
+  if (m) return { url: 'https://script.google.com/' + m[1] + '/s/' + m[2] + '/exec', error: '' };
+  if (/script\.google\.com/i.test(s)) return { url: '', error: '❌ 이건 스크립트 편집 화면(또는 라이브러리) 주소예요. 배포 → 배포 관리에서 /exec 로 끝나는 웹 앱 URL을 복사해 주세요.' };
+  return { url: '', error: '❌ 웹 앱 URL이 아니에요. https://script.google.com/macros/s/…/exec 모양의 주소를 넣어 주세요.' };
+}
+/* 다른 시트로 바꾸면 이 기기의 기록을 새 시트에도 처음부터 올린다 (같은 시트면 스크립트가 중복을 걸러 냄) */
+function setSheetUrl(url) {
+  if (settings.sheetUrl && url !== settings.sheetUrl) {
+    syncState.pushedIds = [];
+    syncState.serverUpdatedAt = 0;
+    persistSyncState();
+  }
+  settings.sheetUrl = url;
+  persistSettings();
+}
+/* 입력칸의 주소를 확인해 저장하고 돌려준다. 잘못된 주소면 이유를 보여 주고 '' (저장된 주소와 입력한 글자는 그대로) */
+function takeSheetUrlInput(msgId, msgKey) {
+  const inp = document.getElementById('sheetUrlInput');
+  const n = normalizeGasUrl(inp ? inp.value : settings.sheetUrl);
+  if (n.url) {
+    setSheetUrl(n.url);
+    if (inp) inp.value = n.url;
+    return n.url;
+  }
+  S[msgKey] = n.error;
+  const msgEl = document.getElementById(msgId);
+  if (msgEl) { msgEl.textContent = n.error; msgEl.className = 'sync-msg bad'; }
+  toast('시트 주소를 확인해 주세요');
+  return '';
+}
 function saveSheetUrl() {
   const inp = document.getElementById('sheetUrlInput');
-  settings.sheetUrl = String(inp ? inp.value : '').trim();
-  persistSettings();
-  S.syncMsg = settings.sheetUrl ? '💾 시트 주소를 저장했어요.' : '시트 주소를 비웠어요.';
-  renderModal();
-  toast(S.syncMsg, 'ok');
+  if (inp && !inp.value.trim()) {
+    setSheetUrl('');
+    S.syncMsg = '시트 주소를 비웠어요.';
+    renderModal();
+    toast(S.syncMsg, 'ok');
+    return;
+  }
+  syncSheetNow(); /* 저장하면서 바로 연결까지 확인 */
 }
 
 function normSheetRow(r) {
@@ -6361,74 +6485,110 @@ function normSheetRow(r) {
   };
 }
 
-/* 시트 하나를 그 이름을 book(단어장 세트 이름)으로 불러온다. 이미 있는 단어는 빈 칸이 아닌 항목만 업데이트 */
+/* 한 줄의 내용 지문: 시트에서 내용이 바뀌었는지만 알아보는 짧은 값 */
+function rowPrint(p) {
+  const s = [p.word, p.meaning, p.unit, p.engMeaning, p.example, p.exampleKo, p.pron].join('\u0001');
+  let a = 5381, b = 52711;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; }
+  return (a >>> 0).toString(36) + (b >>> 0).toString(36);
+}
+
+/* 시트 탭 하나를 그 이름의 단어장으로 반영한다.
+   탭을 통째로 건너뛰지 않고 줄마다 비교해서, 새로 적거나 고친 줄만 가져온다.
+   → 나중에 추가·수정한 단어도 들어오고, 앱에서 지우거나 고친 단어는 시트의 그 줄이 바뀌기 전까지 그대로 둔다 */
 function importSheet(name, rows) {
-  let added = 0, updated = 0, count = 0;
+  let added = 0, updated = 0;
   const now = Date.now();
+  const seen = Object.prototype.hasOwnProperty.call(sheetRows, name) ? sheetRows[name] : {};
+  const list = [], byId = {};
   for (let i = 0; i < rows.length; i++) {
     const p = normSheetRow(rows[i]);
-    if (!p) continue;
-    const id = makeId(p.word);
+    const id = p ? makeId(p.word) : '';
     if (!id) continue;
-    count++;
+    if (byId[id]) { /* 한 탭에 같은 단어가 두 번: 빈 칸이 아닌 내용만 덮어쓰기 */
+      Object.keys(p).forEach(function (k) { if (p[k]) byId[id][k] = p[k]; });
+      continue;
+    }
+    byId[id] = p;
+    list.push(id);
+  }
+  list.forEach(function (id, i) {
+    const p = byId[id];
+    const print = rowPrint(p);
+    if (seen[id] === print) return;
     const existing = findWord(id);
     if (existing) {
       let changed = false;
-      if (p.meaning && p.meaning !== existing.meaning) { existing.meaning = p.meaning; changed = true; }
-      if (p.unit && p.unit !== existing.unit) { existing.unit = p.unit; changed = true; }
-      if (p.engMeaning && p.engMeaning !== existing.engMeaning) { existing.engMeaning = p.engMeaning; changed = true; }
-      if (p.example && p.example !== existing.example) { existing.example = p.example; changed = true; }
-      if (p.exampleKo && p.exampleKo !== existing.exampleKo) { existing.exampleKo = p.exampleKo; changed = true; }
-      if (p.pron && p.pron !== existing.pron) { existing.pron = p.pron; changed = true; }
+      ['meaning', 'unit', 'engMeaning', 'example', 'exampleKo', 'pron'].forEach(function (k) {
+        if (p[k] && p[k] !== existing[k]) { existing[k] = p[k]; changed = true; }
+      });
+      if (!inBook(existing, name)) { existing.books = (existing.books || []).concat(name); changed = true; }
       if (changed) { persistWord(existing); updated++; }
     } else {
       const w = normalizeWord({ id: id, word: p.word, meaning: p.meaning, synonyms: [], unit: p.unit, engMeaning: p.engMeaning, example: p.example, exampleKo: p.exampleKo, pron: p.pron, book: name, addedAt: now + i + 1 });
       if (w) { persistWord(w); added++; }
     }
+    seen[id] = print;
+  });
+  sheetRows[name] = seen;
+  if (added || updated) sortWords();
+  if (added || updated || !importedSheets[name]) {
+    importedSheets[name] = { at: now, count: list.length };
+    persistImportedSheets();
   }
-  sortWords();
-  importedSheets[name] = { at: now, count: count };
-  persistImportedSheets();
-  return { added: added, updated: updated, count: count };
+  return { added: added, updated: updated, count: list.length };
 }
 
-/* 이미 가져온 시트 이름은 건너뛰고, mc_imported_sheets에 없는 새 시트만 가져온다 */
+/* 시트의 모든 탭을 확인해 새 탭은 새 단어장으로, 이미 가져온 탭은 바뀐 줄만 반영한다 */
 function applySheetCheck(sheets) {
-  const out = { imported: [], skipped: [], total: 0, added: 0 };
+  const out = { imported: [], changed: [], total: 0, added: 0 };
   for (let i = 0; i < sheets.length; i++) {
     const sh = sheets[i] || {};
     const name = String(sh.name || '').trim();
     if (!name) continue;
     out.total++;
-    if (importedSheets[name]) { out.skipped.push(name); continue; }
+    const isNew = !importedSheets[name];
     const res = importSheet(name, Array.isArray(sh.rows) ? sh.rows : []);
-    if (res.count > 0) {
-      out.imported.push({ name: name, count: res.count, added: res.added, updated: res.updated });
-      out.added += res.added;
+    out.added += res.added;
+    if (isNew && res.count > 0) {
+      out.imported.push({ name: name, count: res.count });
       toast("📥 새 단어장 '" + name + "' (" + res.count + "개)를 가져왔어요!", 'ok');
-    } else {
-      out.skipped.push(name);
+    } else if (res.added || res.updated) {
+      out.changed.push({ name: name, added: res.added, updated: res.updated });
+      toast("📥 '" + name + "' 단어장: " + sheetChangeText(res), 'ok');
     }
   }
+  if (out.total) persistSheetRows();
   return out;
 }
+function sheetChangeText(x) {
+  return [x.added ? '새 단어 ' + x.added + '개' : '', x.updated ? '바뀐 단어 ' + x.updated + '개' : ''].filter(Boolean).join(' · ');
+}
 
-function fetchGasData(url) {
-  return Promise.resolve().then(function () {
-    return fetch(url, { method: 'GET', redirect: 'follow', cache: 'no-store' });
+/* Apps Script와 주고받기. 실패하면 부모님이 무엇을 고쳐야 하는지 알 수 있는 문장으로 알려 준다 */
+function gasRequest(url, init) {
+  const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = ctl ? setTimeout(function () { ctl.abort(); }, 60000) : null;
+  const opts = Object.assign({ redirect: 'follow', cache: 'no-store' }, init || {});
+  if (ctl) opts.signal = ctl.signal;
+  return Promise.resolve().then(function () { return fetch(url, opts); }).catch(function (err) {
+    if (navigator.onLine === false) throw new Error('인터넷에 연결되어 있지 않아요. 연결된 뒤 다시 눌러 주세요.');
+    if (err && err.name === 'AbortError') throw new Error('구글 시트의 답이 너무 늦어요. 잠시 뒤 다시 눌러 주세요.');
+    throw new Error("구글 시트에 접근하지 못했어요. 인터넷 연결과, 배포의 액세스 권한이 '모든 사용자'인지 확인해 주세요. ('Google 계정이 있는 모든 사용자'는 안 돼요)");
   }).then(function (res) {
-    if (!res || !res.ok) throw new Error('HTTP ' + (res ? res.status : 0));
-    return res.json();
-  }).then(function (data) {
-    if (!data || data.ok === false) throw new Error((data && (data.message || data.error)) || '시트 응답 오류');
+    if (res.status === 404) throw new Error('이 주소의 배포를 찾을 수 없어요. 배포 → 배포 관리에서 웹 앱 URL을 다시 복사해 주세요. (404)');
+    if (res.status === 401 || res.status === 403) throw new Error("접근 권한이 없어요. 배포의 액세스 권한을 '모든 사용자'로 바꿔 주세요. (" + res.status + ')');
+    if (!res.ok) throw new Error('구글 서버가 잠시 답하지 못했어요. 조금 뒤 다시 눌러 주세요. (HTTP ' + res.status + ')');
+    return res.text();
+  }).then(function (text) {
+    let data = null;
+    try { data = JSON.parse(text); } catch (e) { /* 아래에서 안내 */ }
+    if (!data || typeof data !== 'object') throw new Error('시트의 스크립트가 제대로 답하지 않았어요. 코드를 전부 다시 붙여넣어 저장하고, 배포 → 배포 관리 → ✏️ → 새 버전으로 다시 배포해 주세요.');
+    if (data.ok === false) throw new Error(data.message || data.error || '시트 응답 오류');
     return data;
-  });
+  }).then(function (data) { clearTimeout(timer); return data; }, function (err) { clearTimeout(timer); throw err; });
 }
-function fetchSheetData(url) {
-  return fetchGasData(url).then(function (data) {
-    return Array.isArray(data.sheets) ? data.sheets : [];
-  });
-}
+function fetchGasData(url) { return gasRequest(url, { method: 'GET' }); }
 
 /* =====================================================
    폰 ↔ 패드 자동 동기화 — 상태(_상태_동기화) · 월별 기록(_기록_YYYY-MM)
@@ -6440,7 +6600,7 @@ function newDeviceId() {
   return 'dev_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1679616).toString(36);
 }
 function loadSyncState() {
-  const fresh = { deviceId: '', updatedAt: 0, serverUpdatedAt: 0, lastSyncAt: 0, lastPushAt: 0, pushedIds: [], lastError: '' };
+  const fresh = { deviceId: '', updatedAt: 0, serverUpdatedAt: 0, lastSyncAt: 0, lastPushAt: 0, pushedIds: [], lastError: '', scriptVersion: GAS_VERSION };
   try {
     const raw = JSON.parse(LS.getItem(KEY.sync) || 'null');
     if (raw && typeof raw === 'object') {
@@ -6451,6 +6611,7 @@ function loadSyncState() {
       fresh.lastPushAt = Math.max(0, Number(raw.lastPushAt) || 0);
       fresh.pushedIds = Array.isArray(raw.pushedIds) ? raw.pushedIds.slice(-1500).map(String) : [];
       fresh.lastError = String(raw.lastError || '');
+      if (raw.scriptVersion) fresh.scriptVersion = Number(raw.scriptVersion) || 1;
     }
   } catch (e) { /* ignore broken */ }
   if (!fresh.deviceId) fresh.deviceId = newDeviceId();
@@ -6509,12 +6670,20 @@ function mergeSyncStates(local, remote) {
 
   const ls = local.stats || {}, rs = remote.stats || {};
   const statsOut = {};
-  ['xp', 'emeralds', 'diamonds', 'totalAnswered', 'totalCorrect'].forEach(function (k) {
+  ['xp', 'diamonds', 'totalAnswered', 'totalCorrect'].forEach(function (k) {
     const a = syncNum(ls[k]), b = syncNum(rs[k]);
     statsOut[k] = Math.max(a, b);
     if (b > a) remoteDiff = true;
     if (a > b) localExtra = true;
   });
+
+  /* 에메랄드는 쓰면 줄어드므로 큰 값을 고르면 옷값이 환불된다 → (남은 것 + 산 옷값)으로 비교한 뒤 합친 옷장의 값을 뺀다 */
+  const lWear = (local.avatar && local.avatar.owned) || {}, rWear = (remote.avatar && remote.avatar.owned) || {};
+  const wearCost = function (has) { return AVATAR_PARTS.reduce(function (n, pt) { return n + (has(pt.id) ? pt.price : 0); }, 0); };
+  const earned = Math.max(syncNum(ls.emeralds) + wearCost(function (id) { return lWear[id]; }), syncNum(rs.emeralds) + wearCost(function (id) { return rWear[id]; }));
+  statsOut.emeralds = Math.max(0, earned - wearCost(function (id) { return lWear[id] || rWear[id]; }));
+  if (statsOut.emeralds !== syncNum(ls.emeralds)) remoteDiff = true;
+  if (statsOut.emeralds !== syncNum(rs.emeralds)) localExtra = true;
 
   const lc = local.chars || {}, rc = remote.chars || {};
   const owned = {};
@@ -6743,9 +6912,9 @@ function mergeLogs(remoteLogs) {
 
 /* doGet 응답을 로컬에 반영: 단어 시트 + 상태(state) + 기록(logs). state·logs가 없어도 조용히 단어만 처리 */
 function applyGasPayload(data) {
-  const out = { imported: [], skipped: [], total: 0, added: 0, hasServerState: false, stateMerged: false, localExtra: false, logsAdded: 0 };
+  const out = { imported: [], changed: [], problems: [], total: 0, added: 0, hasServerState: false, stateMerged: false, localExtra: false, logsAdded: 0 };
   const res = applySheetCheck(Array.isArray(data && data.sheets) ? data.sheets : []);
-  out.imported = res.imported; out.skipped = res.skipped; out.total = res.total; out.added = res.added;
+  out.imported = res.imported; out.changed = res.changed; out.total = res.total; out.added = res.added;
   if (data && data.state && typeof data.state === 'object') {
     out.hasServerState = true;
     syncState.serverUpdatedAt = Math.max(syncNum(data.state.updatedAt), syncState.serverUpdatedAt || 0);
@@ -6753,12 +6922,16 @@ function applyGasPayload(data) {
     out.stateMerged = mr.remoteDiff;
     out.localExtra = mr.localExtra;
   }
+  if (data && Array.isArray(data.skipped)) out.problems = data.skipped;
   if (data && Array.isArray(data.logs)) out.logsAdded = mergeLogs(data.logs);
   settings.sheetSyncedAt = Date.now();
   persistSettings();
   syncState.lastSyncAt = Date.now();
   syncState.lastError = '';
+  syncState.scriptVersion = Number(data && data.version) || 1;
   persistSyncState();
+  /* 시트에 아직 상태가 한 번도 저장되지 않았다면 지금까지의 레벨·보석을 올려 둔다 */
+  if (data && data.state === null && stats.totalAnswered > 0) markStateDirty();
   return out;
 }
 
@@ -6778,16 +6951,7 @@ function syncPush(opts) {
   const sentIds = pending.map(function (l) { return String(l.id); });
   const sentUpdatedAt = state.updatedAt;
   const body = JSON.stringify({ action: 'sync_push', state: state, newLogs: pending });
-  return Promise.resolve().then(function () {
-    return fetch(url, { method: 'POST', redirect: 'follow', cache: 'no-store', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body });
-  }).then(function (res) {
-    if (!res) throw new Error('no response');
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return res.text();
-  }).then(function (text) {
-    let out = {};
-    try { out = JSON.parse(String(text || '{}')); } catch (e) { out = { ok: true }; }
-    if (out && out.ok === false) throw new Error(out.error || out.message || 'sync error');
+  return gasRequest(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: body }).then(function (out) {
     let receivedLogs = 0;
     if (out && Array.isArray(out.logs)) receivedLogs = mergeLogs(out.logs);
     if (out && out.state && typeof out.state === 'object') {
@@ -6817,18 +6981,32 @@ function syncPush(opts) {
   });
 }
 
-/* 앱을 열 때(웹용) 시트 주소가 있으면 자동으로 새 날짜 시트만 가져온다. 실패하면 조용히 무시 */
+/* 앱을 열 때와 다시 화면에 띄울 때(웹용) 시트 주소가 있으면 새 단어와 다른 기기의 기록을 자동으로 가져온다 */
 function autoSyncSheet() {
   if (!IS_WEB) return;
   const url = String(settings.sheetUrl || '').trim();
   if (!url) return;
+  lastAutoSyncAt = Date.now();
   fetchGasData(url).then(function (data) {
     const res = applyGasPayload(data);
-    render();
+    renderAfterSync();
     /* 서버에 아직 없는 내 기록·상태가 있으면 조용히 올려 보낸다 */
     if (res.localExtra || pendingSyncLogs().length) scheduleSyncPush(url);
-  }).catch(function () { /* 네트워크 오류는 조용히 무시하고 로컬 데이터 유지 */ });
+  }).catch(function (err) {
+    /* 아이 화면은 방해하지 않고, 부모 설정에서 이유를 볼 수 있게 남겨 둔다 */
+    syncState.lastError = String((err && err.message) || err);
+    persistSyncState();
+  });
 }
+/* 문제를 풀거나 글자를 적는 중이면 화면을 새로 그리지 않는다 */
+function renderAfterSync() {
+  if (S.modal || S.exam || S.blink || S.match || S.block || S.sheet) { renderHeader(); renderHotbar(); return; }
+  render();
+}
+/* 휴대폰은 앱을 닫아도 뒤에 남아 있다가 그대로 다시 열리므로, 화면에 돌아올 때도 확인한다 (1분에 한 번까지) */
+document.addEventListener('visibilitychange', function () {
+  if (document.visibilityState === 'visible' && syncReady && Date.now() - lastAutoSyncAt > 60000) autoSyncSheet();
+});
 
 /* 부모 설정에서 '🔄 지금 시트 확인하기'를 눌렀을 때 */
 function syncSheetNow() {
@@ -6838,35 +7016,26 @@ function syncSheetNow() {
     toast('미니앱에서는 구글 시트 자동 연결이 막혀 있어요');
     return;
   }
-  const inp = document.getElementById('sheetUrlInput');
-  const url = String(inp ? inp.value : settings.sheetUrl || '').trim();
-  settings.sheetUrl = url;
-  persistSettings();
+  const url = takeSheetUrlInput('syncMsg', 'syncMsg');
+  if (!url) return;
   const msgEl = document.getElementById('syncMsg');
-  if (!url) {
-    S.syncMsg = '먼저 구글 Apps Script 웹 앱 주소를 넣어 주세요.';
-    if (msgEl) { msgEl.textContent = S.syncMsg; msgEl.className = 'sync-msg bad'; }
-    toast('시트 주소를 먼저 넣어 주세요');
-    return;
-  }
   if (msgEl) { msgEl.textContent = '🔄 시트를 확인하는 중…'; msgEl.className = 'sync-msg'; }
   fetchGasData(url).then(function (data) {
     const res = applyGasPayload(data);
+    const done = [];
+    if (res.imported.length) done.push('새 단어장 ' + res.imported.length + '개를 가져왔어요 (' + res.imported.map(function (x) { return x.name + ' ' + x.count + '개'; }).join(', ') + ')');
+    if (res.changed.length) done.push(res.changed.map(function (x) { return x.name + ': ' + sheetChangeText(x); }).join(', '));
+    const bad = res.problems.map(function (x) { return "'" + x.name + "' 탭 — " + x.reason; }).join(', ');
     let msg;
-    if (res.imported.length) {
-      msg = '✅ 새 단어장 ' + res.imported.length + '개를 가져왔어요 (' + res.imported.map(function (x) { return x.name + ' ' + x.count + '개'; }).join(', ') + ')';
-    } else if (res.total === 0) {
-      msg = '❌ 시트에서 단어장을 찾지 못했어요. 1행 제목(단어 등)과 2행부터의 단어를 확인해 주세요.';
-    } else {
-      msg = '새로 가져온 시트가 없어요. (이미 가져온 시트 ' + res.skipped.length + '개) · 가져온 시트 ' + Object.keys(importedSheets).length + '개';
-    }
+    if (res.total === 0) msg = '❌ 시트에서 단어장을 찾지 못했어요. ' + (bad || '1행 제목(단어, 단어 뜻)과 2행부터의 단어를 확인해 주세요.');
+    else msg = '✅ ' + (done.join(' · ') || '모두 최신이에요 (단어장 탭 ' + res.total + '개 확인)') + (bad ? ' · ⚠️ 못 읽은 탭: ' + bad : '');
     if (res.hasServerState || res.logsAdded) msg += ' · 폰↔패드 상태·기록 확인 (새 기록 ' + res.logsAdded + '건)';
     S.syncMsg = msg;
     render();
     if (res.localExtra || pendingSyncLogs().length) scheduleSyncPush(url);
-    toast(msg, res.imported.length ? 'ok' : '');
-  }).catch(function () {
-    S.syncMsg = '❌ 시트를 불러오지 못했어요. 주소와 배포 설정(웹 앱 · 모든 사용자)을 확인해 주세요.';
+    toast(msg, res.total ? 'ok' : '');
+  }).catch(function (err) {
+    S.syncMsg = '❌ ' + ((err && err.message) || '시트를 불러오지 못했어요.');
     renderModal();
     toast('시트를 불러오지 못했어요');
   });
@@ -6880,17 +7049,9 @@ function syncDevicesNow() {
     toast('미니앱에서는 폰↔패드 동기화가 막혀 있어요');
     return;
   }
-  const inp = document.getElementById('sheetUrlInput');
-  const url = String(inp ? inp.value : settings.sheetUrl || '').trim();
-  settings.sheetUrl = url;
-  persistSettings();
+  const url = takeSheetUrlInput('deviceSyncMsg', 'deviceSyncMsg');
+  if (!url) return;
   const msgEl = document.getElementById('deviceSyncMsg');
-  if (!url) {
-    S.deviceSyncMsg = '먼저 구글 Apps Script 웹 앱 주소를 넣어 주세요.';
-    if (msgEl) { msgEl.textContent = S.deviceSyncMsg; msgEl.className = 'sync-msg bad'; }
-    toast('시트 주소를 먼저 넣어 주세요');
-    return;
-  }
   if (msgEl) { msgEl.textContent = '🔄 폰↔패드 기록을 동기화하는 중…'; msgEl.className = 'sync-msg'; }
   fetchGasData(url).then(function (data) {
     const res = applyGasPayload(data);
@@ -6901,8 +7062,8 @@ function syncDevicesNow() {
       render();
       toast('✅ 폰↔패드 동기화 완료', 'ok');
     });
-  }).catch(function () {
-    S.deviceSyncMsg = '❌ 폰↔패드 동기화를 하지 못했어요. 주소와 배포 설정(웹 앱 · 모든 사용자)을 확인해 주세요.';
+  }).catch(function (err) {
+    S.deviceSyncMsg = '❌ ' + ((err && err.message) || '폰↔패드 동기화를 하지 못했어요.');
     renderModal();
     toast('폰↔패드 동기화에 실패했어요');
   });
@@ -6911,6 +7072,8 @@ function resetImportedSheet(name) {
   if (!name || !importedSheets[name]) return;
   delete importedSheets[name];
   persistImportedSheets();
+  delete sheetRows[name];
+  persistSheetRows();
   S.syncMsg = "↺ '" + name + "' 시트 기록을 초기화했어요. 🔄 지금 시트 확인하기를 누르면 다시 가져와요.";
   renderModal();
   toast('시트 기록을 초기화했어요');
@@ -6988,7 +7151,7 @@ function manageSectionHTML() {
   const books = bookList();
   const setsHtml = books.length
     ? '<ul class="manage-list">' + books.map(function (b) {
-        const n = words.filter(function (w) { return w.book === b; }).length;
+        const n = words.filter(function (w) { return inBook(w, b); }).length;
         const asking = S.pendingDelBook === b;
         return '<li><b>' + esc(b) + '</b><span class="muted">' + n + '개</span>' +
           (asking
@@ -7004,7 +7167,7 @@ function manageSectionHTML() {
   const wordsHtml = wordRows.length
     ? '<div class="manage-words">' + wordRows.map(function (w) {
         const asking = S.pendingDelWord === w.id;
-        return '<div class="manage-word"><span class="mw-text"><b>' + esc(w.word) + '</b> ' + esc(w.meaning) + ' <em>' + esc(w.book) + '</em></span>' +
+        return '<div class="manage-word"><span class="mw-text"><b>' + esc(w.word) + '</b> ' + esc(w.meaning) + ' <em>' + esc(wordBooks(w).join(' · ')) + '</em></span>' +
           '<button type="button" class="mini-btn" data-act="pm-edit-word" data-id="' + esc(w.id) + '" aria-label="' + esc(w.word) + ' 수정">✏️ 수정</button>' +
           (asking
             ? '<button type="button" class="mini-btn red" data-act="pm-del-word-yes" data-id="' + esc(w.id) + '">정말 삭제?</button>' +
@@ -7024,7 +7187,7 @@ function manageSectionHTML() {
     '</section>';
 }
 function afterWordsChanged() {
-  if (S.wordFilter !== 'ALL' && !words.some(function (w) { return w.book === S.wordFilter; })) S.wordFilter = 'ALL';
+  if (S.wordFilter !== 'ALL' && !words.some(function (w) { return inBook(w, S.wordFilter); })) S.wordFilter = 'ALL';
   S.pendingDelete = null;
   S.pendingDelWord = null;
   S.pendingDelBook = null;
@@ -7448,15 +7611,17 @@ function settingsModalHTML() {
           '<section class="set-sec" id="sheetSec">' +
             '<h3>📊 구글 스프레드시트 자동 연결</h3>' +
             (IS_WEB
-              ? '<p class="note">시트에 단어를 적어 두면 앱을 열 때마다 <b>새 날짜 시트</b>만 골라 단어장으로 자동으로 가져와요. (이미 가져온 시트는 건너뜀)</p>'
+              ? '<p class="note">시트에 단어를 적어 두면 앱을 열 때마다 <b>새 날짜 탭</b>과 <b>새로 적거나 고친 단어</b>를 자동으로 가져와요. (앱에서 지운 단어는 다시 생기지 않아요)</p>'
               : '<div class="box-note" id="miniSheetNotice">미니앱에서는 보안상 구글 시트 자동 연결이 막혀 있어요. 웹용 주소에서 사용하면 실행할 때마다 자동으로 시트를 가져옵니다.</div>') +
             '<label class="field-lbl" for="sheetUrlInput">Apps Script 웹 앱 URL</label>' +
             '<input id="sheetUrlInput" class="mc-input" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="script.google.com/macros/s/…/exec" value="' + esc(url) + '">' +
             '<div class="row-wrap">' +
-              '<button type="button" class="mc-btn green" data-act="save-sheet-url" id="btnSaveSheetUrl">💾 주소 저장</button>' +
+              '<button type="button" class="mc-btn green" data-act="save-sheet-url" id="btnSaveSheetUrl">💾 주소 저장하고 연결하기</button>' +
               '<button type="button" class="mc-btn blue" data-act="sync-sheet-now" id="btnSyncSheetNow">🔄 지금 시트 확인하기</button>' +
             '</div>' +
             '<div class="sync-status" id="syncStatus">' + esc(syncText) + '</div>' +
+            (url && syncState.lastError ? '<div class="sync-msg bad" id="syncLastError">⚠️ 마지막 자동 연결이 안 됐어요: ' + esc(syncState.lastError) + '</div>' : '') +
+            (url && syncState.scriptVersion < GAS_VERSION ? '<div class="box-note" id="oldScriptNote">📜 구글 시트에 붙여 넣은 스크립트가 <b>예전 버전</b>이에요. 아래 <b>📋 코드 복사</b>로 새 코드를 붙여넣어 저장한 뒤, <b>배포 → 배포 관리 → ✏️ → 버전: 새 버전 → 배포</b>를 눌러 주세요. (주소는 그대로예요)</div>' : '') +
             '<div class="sync-msg' + (sm.indexOf('❌') === 0 ? ' bad' : '') + '" id="syncMsg">' + esc(sm) + '</div>' +
             '<div class="field-lbl">📥 가져온 시트 기록</div>' +
             '<div id="importedSheets">' + importedHtml + '</div>' +
@@ -7712,7 +7877,7 @@ document.addEventListener('click', function (ev) {
       const b = el.getAttribute('data-book');
       let cnt = 0;
       words.slice().forEach(function (w) {
-        if (w.book === b) { removeWordById(w.id); cnt++; }
+        if (inBook(w, b)) { removeWordFromBook(w, b); cnt++; }
       });
       afterWordsChanged();
       if (cnt) toast('🗑 ' + b + ' 세트(' + cnt + '개 단어) 삭제했어요');
