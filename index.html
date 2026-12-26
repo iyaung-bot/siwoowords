@@ -1793,8 +1793,8 @@ html[data-mode="light"] .trap-flag{padding:2px 7px;}
    기본 설정 / 저장소
    ===================================================== */
 const IS_WEB = /*__IS_WEB__*/true;
-/* 웹용은 앱을 열 때마다 이 Apps Script 주소로 새 날짜 시트를 자동으로 가져옴 (미니앱은 외부 fetch 금지라 빈 값) */
-const DEFAULT_SHEET_URL = IS_WEB ? 'https://script.google.com/macros/s/AKfycbzWb6MhPZFRDzY7EpjmSGngQq3lhwrBy0wr1ctGgwJjtXIk3H9q4Uz-qHZXoehh1w5GOQ/exec' : '';
+/* 이 저장소는 누구나 볼 수 있어서 시트 주소를 적어 두지 않는다. 기기마다 부모 설정(⚙️)에서 한 번 넣으면 그 기기에 저장된다 */
+const DEFAULT_SHEET_URL = '';
 const LS = window.localStorage;
 const KEY = {
   seed: 'mc_seeded',
